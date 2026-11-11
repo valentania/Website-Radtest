@@ -338,8 +338,12 @@
                     </svg>
                 </span>
                 <div class="profile">
-                    <div class="avatar">V</div>
-                    <span>Valentania</span>
+                    <div class="avatar">{{ strtoupper(mb_substr(auth()->user()->name ?? 'U', 0, 1)) }}</div>
+                    <span>{{ auth()->user()->name ?? '' }}</span>
+                    <form method="POST" action="{{ route('logout') }}" style="margin:0;">
+                        @csrf
+                        <button type="submit" class="btn btn-secondary" style="padding:6px 12px; font-size:13px;">Logout</button>
+                    </form>
                 </div>
             </div>
         </header>

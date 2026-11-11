@@ -1,39 +1,52 @@
 <?php
 
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\StressTestController;
+use App\Http\Controllers\StressTestDeleteController;
+use App\Http\Controllers\StressTestRunController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return redirect()->route('dashboard');
 });
 
-Route::get('/dashboard', [StressTestController::class, 'index'])
-    ->name('dashboard');
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', [StressTestController::class, 'index'])
+        ->name('dashboard');
 
-Route::get('/history', [StressTestController::class, 'history'])
-    ->name('history');
+    Route::get('/history', [StressTestController::class, 'history'])
+        ->name('history');
 
-Route::get('/stress-tests/create', [StressTestController::class, 'create'])
-    ->name('stress-tests.create');
+    Route::get('/reports', [ReportController::class, 'index'])
+        ->name('reports');
 
-Route::post('/stress-tests', [StressTestController::class, 'store'])
-    ->name('stress-tests.store');
+    // "create" harus di atas {stressTest}, supaya tidak dianggap ID
+    Route::get('/stress-tests/create', [StressTestController::class, 'create'])
+        ->name('stress-tests.create');
 
-Route::get('/stress-tests/{stressTest}', [StressTestController::class, 'show'])
-    ->whereNumber('stressTest')
-    ->name('stress-tests.show');
+    Route::post('/stress-tests', [StressTestController::class, 'store'])
+        ->name('stress-tests.store');
 
-Route::post('/stress-tests/{stressTest}/run', [App\Http\Controllers\StressTestRunController::class, 'run'])
-    ->whereNumber('stressTest')
-    ->name('stress-tests.run');
+    Route::get('/stress-tests/{stressTest}', [StressTestController::class, 'show'])
+        ->whereNumber('stressTest')
+        ->name('stress-tests.show');
 
-Route::post('/stress-tests/{stressTest}/stop', [App\Http\Controllers\StressTestRunController::class, 'stop'])
-    ->whereNumber('stressTest')
-    ->name('stress-tests.stop');
+    Route::post('/stress-tests/{stressTest}/run', [StressTestRunController::class, 'run'])
+        ->whereNumber('stressTest')
+        ->name('stress-tests.run');
 
-Route::delete('/stress-tests/{stressTest}', [App\Http\Controllers\StressTestDeleteController::class, 'destroy'])
-    ->whereNumber('stressTest')
-    ->name('stress-tests.destroy');
+    Route::post('/stress-tests/{stressTest}/stop', [StressTestRunController::class, 'stop'])
+        ->whereNumber('stressTest')
+        ->name('stress-tests.stop');
 
-Route::get('/reports', [App\Http\Controllers\ReportController::class, 'index'])
-    ->name('reports');
+    Route::delete('/stress-tests/{stressTest}', [StressTestDeleteController::class, 'destroy'])
+        ->whereNumber('stressTest')
+        ->name('stress-tests.destroy');
+
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+require __DIR__.'/auth.php';
