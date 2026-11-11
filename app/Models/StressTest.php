@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class StressTest extends Model
+{
+    protected $fillable = [
+        'name',
+        'target_url',
+        'method',
+        'virtual_users',
+        'ramp_up_seconds',
+        'duration_seconds',
+        'request_params',
+        'body_type',
+        'request_body',
+        'request_rate',
+        'status',
+        'total_requests',
+        'successful_requests',
+        'failed_requests',
+        'avg_response_time_ms',
+        'max_response_time_ms',
+        'throughput',
+        'error_rate',
+        'jmx_path',
+        'jtl_path',
+        'process_id',
+        'error_message',
+        'started_at',
+        'completed_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'request_params' => 'array',
+            'started_at' => 'datetime',
+            'completed_at' => 'datetime',
+            'avg_response_time_ms' => 'decimal:2',
+            'max_response_time_ms' => 'decimal:2',
+            'throughput' => 'decimal:2',
+            'error_rate' => 'decimal:2',
+        ];
+    }
+}

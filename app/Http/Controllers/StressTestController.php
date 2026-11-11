@@ -1,0 +1,218 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\StressTest;
+use Illuminate\Http\Request;
+
+class StressTestController extends Controller
+{
+    public function index()
+    {
+        $tests = StressTest::latest()->get();
+
+        $completed = $tests->where('status', 'completed');
+        $failed = $tests->where('status', 'failed');
+        $finishedCount = $completed->count() + $failed->count();
+
+        $todayTests = $tests->filter(fn ($t) => $t->created_at->isToday());
+        $todayWithResult = $todayTests->whereNotNull('total_requests');
+
+        $withResult = $tests->whereNotNull('total_requests');
+        $reqTotal = (int) $withResult->sum('total_requests');
+        $reqOk = (int) $withResult->sum('successful_requests');
+        $weightedSum = $withResult->sum(fn ($t) => (float) $t->avg_response_time_ms * (int) $t->total_requests);
+
+        $stats = [
+            'total' => $tests->count(),
+            'running' => $tests->where('status', 'running')->count(),
+            'today' => $todayTests->count(),
+            'requests_today' => $todayWithResult->count() > 0
+                ? $todayWithResult->sum('total_requests')
+                : null,
+            'success_rate' => $reqTotal > 0
+                ? round(($reqOk / $reqTotal) * 100, 1)
+                : null,
+            'failed_rate' => $reqTotal > 0
+                ? round((($reqTotal - $reqOk) / $reqTotal) * 100, 1)
+                : null,
+            'avg_response_time' => $reqTotal > 0
+                ? round($weightedSum / $reqTotal, 2)
+                : null,
+        ];
+
+        $statusColors = [
+            'completed' => '#22C55E',
+            'running' => '#3B82F6',
+            'failed' => '#EF4444',
+            'pending' => '#F59E0B',
+            'stopped' => '#94A3B8',
+        ];
+
+        $total = $tests->count();
+        $statusCounts = [];
+        $parts = [];
+        $acc = 0;
+
+        foreach ($statusColors as $status => $color) {
+            $count = $tests->where('status', $status)->count();
+            $statusCounts[$status] = ['count' => $count, 'color' => $color];
+
+            if ($count > 0) {
+                $start = round($acc, 2);
+                $acc += ($count / $total) * 100;
+                $parts[] = $color . ' ' . $start . '% ' . round($acc, 2) . '%';
+            }
+        }
+
+        $donut = $total > 0 ? implode(', ', $parts) : null;
+        $recentTests = $tests->take(5);
+
+        $done = $tests->whereNotNull('total_requests');
+        $okTests = $done->filter(fn ($t) => (int) $t->successful_requests > 0);
+
+        $peak = $okTests->sortByDesc(fn ($t) => (float) $t->throughput)->first();
+        $slow = $done->sortByDesc(fn ($t) => (float) $t->max_response_time_ms)->first();
+        $maxUsers = $done->sortByDesc('virtual_users')->first();
+
+        $insight = [
+            'peak' => $peak ? ['value' => (float) $peak->throughput, 'test' => $peak] : null,
+            'slowest' => $slow ? ['value' => (float) $slow->max_response_time_ms, 'test' => $slow] : null,
+            'avg_throughput' => $okTests->count() > 0
+                ? ['value' => round($okTests->avg(fn ($t) => (float) $t->throughput), 2), 'count' => $okTests->count()]
+                : null,
+            'max_users' => $maxUsers ? ['value' => (int) $maxUsers->virtual_users, 'test' => $maxUsers] : null,
+        ];
+
+        return view('dashboard', compact('tests', 'recentTests', 'stats', 'statusCounts', 'donut', 'insight'));
+    }
+
+    public function history(Request $request)
+    {
+        $allowed = ['pending', 'running', 'completed', 'failed', 'stopped'];
+        $status = in_array($request->query('status'), $allowed, true)
+            ? $request->query('status')
+            : null;
+
+        $query = StressTest::latest();
+
+        if ($status) {
+            $query->where('status', $status);
+        }
+
+        $tests = $query->get();
+
+        $counts = StressTest::selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        return view('history', [
+            'tests' => $tests,
+            'status' => $status,
+            'counts' => $counts,
+            'allCount' => $counts->sum(),
+            'statuses' => $allowed,
+        ]);
+    }
+
+    public function show(StressTest $stressTest)
+    {
+        $series = null;
+
+        if (in_array($stressTest->status, ['completed', 'stopped'], true)) {
+            $jtl = storage_path('app/jmeter/test-' . (int) $stressTest->id . '/result.jtl');
+
+            try {
+                $series = \App\Services\JtlTimeSeries::fromFile($jtl);
+            } catch (\Throwable $e) {
+                $series = null;
+            }
+        }
+
+        return view('stress-tests.show', ['test' => $stressTest, 'series' => $series]);
+    }
+
+    public function create()
+    {
+        return view('stress-tests.create');
+    }
+
+    public function store(Request $request)
+    {
+        // Buang baris parameter yang namanya kosong
+        $params = collect($request->input('params', []))
+            ->filter(fn ($p) => is_array($p) && trim((string) ($p['name'] ?? '')) !== '')
+            ->map(fn ($p) => [
+                'name' => trim((string) $p['name']),
+                'value' => (string) ($p['value'] ?? ''),
+            ])
+            ->values()
+            ->all();
+
+        $request->merge(['params' => $params]);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'target_url' => [
+                'required',
+                'url',
+                'max:2048',
+                'regex:/^https?:\/\//i',
+            ],
+            'method' => ['required', 'in:GET,POST'],
+            'virtual_users' => ['required', 'integer', 'min:1', 'max:1000'],
+            'ramp_up_seconds' => ['required', 'integer', 'min:0', 'max:3600'],
+            'duration_seconds' => ['required', 'integer', 'min:1', 'max:3600'],
+
+            'params' => ['nullable', 'array', 'max:20'],
+            'params.*.name' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z0-9_.\-\[\]]+$/'],
+            'params.*.value' => ['nullable', 'string', 'max:500'],
+
+            'body_type' => ['nullable', 'in:json,text'],
+            'request_body' => [
+                'nullable',
+                'string',
+                'max:10000',
+                function ($attribute, $value, $fail) use ($request) {
+                    if (
+                        $request->input('method') === 'POST'
+                        && $request->input('body_type') === 'json'
+                        && $value !== null
+                        && trim($value) !== ''
+                    ) {
+                        json_decode($value);
+                        if (json_last_error() !== JSON_ERROR_NONE) {
+                            $fail('Request body bukan JSON yang valid.');
+                        }
+                    }
+                },
+            ],
+
+            'request_rate' => ['nullable', 'integer', 'min:1', 'max:1000'],
+        ], [
+            'params.*.name.required' => 'Nama parameter wajib diisi.',
+            'params.*.name.regex' => 'Nama parameter hanya boleh huruf, angka, dan karakter _ . - [ ].',
+            'params.max' => 'Maksimal 20 parameter.',
+        ]);
+
+        // Parameter disimpan sebagai JSON (null kalau kosong)
+        $validated['request_params'] = ! empty($validated['params']) ? $validated['params'] : null;
+        unset($validated['params']);
+
+        // Body hanya berlaku untuk POST
+        if ($validated['method'] !== 'POST' || trim((string) ($validated['request_body'] ?? '')) === '') {
+            $validated['request_body'] = null;
+            $validated['body_type'] = null;
+        } else {
+            $validated['body_type'] = $validated['body_type'] ?? 'json';
+        }
+
+        $validated['status'] = 'pending';
+
+        $test = StressTest::create($validated);
+
+        return redirect()
+            ->route('stress-tests.show', $test)
+            ->with('success', 'Konfigurasi stress test berhasil disimpan.');
+    }
+}

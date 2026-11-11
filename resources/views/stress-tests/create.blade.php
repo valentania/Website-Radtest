@@ -1,0 +1,320 @@
+@extends('layouts.app')
+
+@section('title', 'Create New Test - RADTEST')
+
+@section('content')
+    @php
+        $oldParams = old('params', []);
+        $oldParams = is_array($oldParams) ? array_values($oldParams) : [];
+    @endphp
+
+    <style>
+        .form-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; margin-top: 24px; align-items: start; }
+        .section-head { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+        .step { width: 38px; height: 38px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; flex-shrink: 0; }
+        .section-head h2 { margin: 0; font-size: 18px; font-weight: 600; }
+        .section-head p { margin: 2px 0 0; font-size: 13px; color: var(--text-muted); }
+        .form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 20px; }
+        .req { color: var(--error); }
+        .opt { font-size: 13px; font-weight: 400; color: var(--text-muted); }
+        .sub-card { border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+        .sub-card h3 { margin: 0 0 12px; font-size: 14px; font-weight: 600; }
+        .two-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        .param-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-bottom: 8px; align-items: center; }
+        .param-row input { margin-top: 0; }
+        .x-btn { border: 1px solid var(--border); background: var(--card); color: var(--text-muted); border-radius: 8px; width: 34px; height: 38px; cursor: pointer; font-size: 16px; }
+        .x-btn:hover { color: var(--error); border-color: var(--error); }
+        .btn-outline { background: var(--card); color: var(--primary); border: 1px solid var(--primary); padding: 8px 14px; border-radius: 10px; cursor: pointer; font: inherit; font-size: 13px; font-weight: 500; }
+        .btn-outline:hover { background: var(--primary-light); }
+        textarea { width: 100%; padding: 11px 12px; border: 1px solid #CBD5E1; border-radius: 10px; font: inherit; font-size: 13px; resize: vertical; margin-top: 0; }
+        textarea:focus { outline: 2px solid var(--primary-light); border-color: var(--primary); }
+        textarea:disabled, select:disabled { background: var(--bg); cursor: not-allowed; opacity: 0.7; }
+        .rate-wrap { display: flex; max-width: 360px; }
+        .rate-wrap input { margin-top: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+        .rate-unit { display: flex; align-items: center; padding: 0 14px; border: 1px solid #CBD5E1; border-left: 0; border-radius: 0 10px 10px 0; background: var(--bg); font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+        .summary-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+        .summary-row span:last-child { font-weight: 500; text-align: right; word-break: break-all; }
+        .check-list { list-style: none; padding: 0; margin: 14px 0; font-size: 14px; }
+        .check-list li { display: flex; align-items: center; gap: 10px; padding: 6px 0; color: var(--text-muted); }
+        .check-list li.ok { color: var(--text); }
+        .dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; }
+        .ok .dot { background: var(--success); border-color: var(--success); }
+        .status-box { text-align: center; padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 500; background: var(--primary-light); color: var(--primary-dark); }
+        .status-box.ready { background: #DCFCE7; color: #15803D; }
+        .actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+        @media (max-width: 1100px) { .form-layout { grid-template-columns: 1fr; } }
+        @media (max-width: 800px) { .form-grid-3, .two-cols { grid-template-columns: 1fr; } }
+    </style>
+
+    <h1 class="page-title">Create New Test</h1>
+    <p class="page-subtitle">Configure your stress test before execution</p>
+
+    <form method="POST" action="{{ route('stress-tests.store') }}">
+        @csrf
+
+        <div class="form-layout">
+            <div>
+                {{-- Section 1 --}}
+                <div class="card">
+                    <div class="section-head">
+                        <div class="step">1</div>
+                        <div><h2>Basic Information</h2></div>
+                    </div>
+
+                    <div class="form-grid">
+                        <label>
+                            Test Name <span class="req">*</span>
+                            <input type="text" id="f-name" name="name" value="{{ old('name') }}" placeholder="Enter test name">
+                            @error('name') <div class="error">{{ $message }}</div> @enderror
+                        </label>
+
+                        <label>
+                            Target URL <span class="req">*</span>
+                            <input type="url" id="f-url" name="target_url" value="{{ old('target_url', 'http://127.0.0.1:8000') }}" placeholder="https://example.com">
+                            <div class="hint">Gunakan hanya website milikmu atau yang sudah mendapat izin pengujian.</div>
+                            @error('target_url') <div class="error">{{ $message }}</div> @enderror
+                        </label>
+                    </div>
+
+                    <div class="form-grid-3">
+                        <label>
+                            HTTP Method <span class="req">*</span>
+                            <select id="f-method" name="method">
+                                <option value="GET" @selected(old('method', 'GET') === 'GET')>GET</option>
+                                <option value="POST" @selected(old('method') === 'POST')>POST</option>
+                            </select>
+                            @error('method') <div class="error">{{ $message }}</div> @enderror
+                        </label>
+
+                        <label>
+                            Virtual Users <span class="req">*</span>
+                            <input type="number" id="f-users" name="virtual_users" value="{{ old('virtual_users', 10) }}" min="1" max="1000">
+                            <div class="hint">1 - 1000</div>
+                            @error('virtual_users') <div class="error">{{ $message }}</div> @enderror
+                        </label>
+
+                        <label>
+                            Ramp-up (detik) <span class="req">*</span>
+                            <input type="number" id="f-ramp" name="ramp_up_seconds" value="{{ old('ramp_up_seconds', 10) }}" min="0" max="3600">
+                            <div class="hint">Waktu menaikkan user bertahap</div>
+                            @error('ramp_up_seconds') <div class="error">{{ $message }}</div> @enderror
+                        </label>
+                    </div>
+
+                    <div class="form-grid-3">
+                        <label>
+                            Duration (detik) <span class="req">*</span>
+                            <input type="number" id="f-duration" name="duration_seconds" value="{{ old('duration_seconds', 60) }}" min="1" max="3600">
+                            <div class="hint">1 - 3600</div>
+                            @error('duration_seconds') <div class="error">{{ $message }}</div> @enderror
+                        </label>
+                    </div>
+                </div>
+
+                {{-- Section 2 --}}
+                <div class="card" style="margin-top:20px;">
+                    <div class="section-head">
+                        <div class="step">2</div>
+                        <div>
+                            <h2>Request Configuration <span class="opt">(Optional)</span></h2>
+                            <p>Configure the request parameters and body for your test</p>
+                        </div>
+                    </div>
+
+                    <div class="two-cols">
+                        <div class="sub-card">
+                            <h3>Request Parameters</h3>
+                            <div id="param-list"></div>
+                            <button type="button" class="btn-outline" id="add-param">+ Add Parameter</button>
+                            <div class="hint" style="margin-top:8px;">Dikirim sebagai query string (?nama=nilai). Maksimal 20.</div>
+                            @foreach ($errors->get('params.*') as $msgs)
+                                @foreach ($msgs as $m) <div class="error">{{ $m }}</div> @endforeach
+                            @endforeach
+                            @error('params') <div class="error">{{ $message }}</div> @enderror
+                        </div>
+
+                        <div class="sub-card">
+                            <h3>Request Body</h3>
+                            <textarea id="f-body" name="request_body" rows="6" placeholder='Enter request body (JSON or text)...'>{{ old('request_body') }}</textarea>
+                            <select id="f-body-type" name="body_type" style="margin-top:10px;">
+                                <option value="json" @selected(old('body_type', 'json') === 'json')>JSON</option>
+                                <option value="text" @selected(old('body_type') === 'text')>Text</option>
+                            </select>
+                            <div class="hint" id="body-hint" style="margin-top:8px;">Body hanya bisa diisi jika method POST.</div>
+                            @error('request_body') <div class="error">{{ $message }}</div> @enderror
+                            @error('body_type') <div class="error">{{ $message }}</div> @enderror
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Section 3 --}}
+                <div class="card" style="margin-top:20px;">
+                    <div class="section-head">
+                        <div class="step">3</div>
+                        <div>
+                            <h2>Request Rate <span class="opt">(Optional)</span></h2>
+                            <p>Set request limit if needed. Leave empty for no limit</p>
+                        </div>
+                    </div>
+
+                    <div class="rate-wrap">
+                        <input type="number" id="f-rate" name="request_rate" value="{{ old('request_rate') }}" min="1" max="1000" placeholder="e.g. 100">
+                        <span class="rate-unit">requests/second</span>
+                    </div>
+                    <div class="hint" style="margin-top:6px;">1 - 1000. Batas ini baru diterapkan saat integrasi JMeter selesai.</div>
+                    @error('request_rate') <div class="error">{{ $message }}</div> @enderror
+                </div>
+            </div>
+
+            {{-- Panel Test Summary --}}
+            <aside class="card">
+                <h2 style="margin:0 0 12px; font-size:18px; font-weight:600;">Test Summary</h2>
+
+                <div class="summary-row"><span>Test Name</span><span id="s-name">-</span></div>
+                <div class="summary-row"><span>Target URL</span><span id="s-url">-</span></div>
+                <div class="summary-row"><span>HTTP Method</span><span id="s-method">-</span></div>
+                <div class="summary-row"><span>Virtual Users</span><span id="s-users">-</span></div>
+                <div class="summary-row"><span>Ramp-up</span><span id="s-ramp">-</span></div>
+                <div class="summary-row"><span>Duration</span><span id="s-duration">-</span></div>
+
+                <h3 style="margin:16px 0 4px; font-size:14px; font-weight:600;">Request Configuration</h3>
+                <div class="summary-row"><span>Parameters</span><span id="s-params">-</span></div>
+                <div class="summary-row"><span>Request Body</span><span id="s-body">-</span></div>
+                <div class="summary-row"><span>Request Rate</span><span id="s-rate">No limit</span></div>
+
+                <ul class="check-list">
+                    <li id="c-name"><span class="dot"></span>Test name entered</li>
+                    <li id="c-url"><span class="dot"></span>Target URL valid</li>
+                    <li id="c-users"><span class="dot"></span>Virtual users configured</li>
+                    <li id="c-ramp"><span class="dot"></span>Ramp-up configured</li>
+                    <li id="c-duration"><span class="dot"></span>Duration configured</li>
+                </ul>
+
+                <div class="status-box" id="status-box">Configuration incomplete</div>
+            </aside>
+        </div>
+
+        <div class="actions">
+            <a href="{{ route('dashboard') }}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn">Simpan Konfigurasi</button>
+        </div>
+    </form>
+
+    <script>
+        const $ = (id) => document.getElementById(id);
+        const initialParams = @json($oldParams);
+        let paramIndex = 0;
+
+        function inRange(value, min, max) {
+            const n = Number(value);
+            return value !== '' && Number.isInteger(n) && n >= min && n <= max;
+        }
+
+        function validUrl(value) {
+            try {
+                const u = new URL(value);
+                return u.protocol === 'http:' || u.protocol === 'https:';
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function addParam(name = '', value = '') {
+            if (document.querySelectorAll('.param-row').length >= 20) return;
+
+            const i = paramIndex++;
+            const row = document.createElement('div');
+            row.className = 'param-row';
+
+            const n = document.createElement('input');
+            n.type = 'text';
+            n.name = 'params[' + i + '][name]';
+            n.placeholder = 'e.g. token';
+            n.maxLength = 100;
+            n.value = name;
+
+            const v = document.createElement('input');
+            v.type = 'text';
+            v.name = 'params[' + i + '][value]';
+            v.placeholder = 'e.g. abcd123';
+            v.maxLength = 500;
+            v.value = value;
+
+            const x = document.createElement('button');
+            x.type = 'button';
+            x.className = 'x-btn';
+            x.title = 'Hapus parameter';
+            x.textContent = '\u00d7';
+            x.addEventListener('click', () => { row.remove(); update(); });
+
+            n.addEventListener('input', update);
+            row.append(n, v, x);
+            $('param-list').appendChild(row);
+            update();
+        }
+
+        function countParams() {
+            return Array.from(document.querySelectorAll('.param-row input[name$="[name]"]'))
+                .filter((i) => i.value.trim() !== '').length;
+        }
+
+        function syncBodyState() {
+            const isPost = $('f-method').value === 'POST';
+            $('f-body').disabled = !isPost;
+            $('f-body-type').disabled = !isPost;
+            $('body-hint').textContent = isPost
+                ? 'Body dikirim apa adanya. Jika JSON, formatnya akan diperiksa.'
+                : 'Body hanya bisa diisi jika method POST.';
+        }
+
+        function update() {
+            const name = $('f-name').value.trim();
+            const url = $('f-url').value.trim();
+            const users = $('f-users').value;
+            const ramp = $('f-ramp').value;
+            const duration = $('f-duration').value;
+            const rate = $('f-rate').value;
+            const isPost = $('f-method').value === 'POST';
+            const bodyFilled = isPost && $('f-body').value.trim() !== '';
+            const params = countParams();
+
+            $('s-name').textContent = name || '-';
+            $('s-url').textContent = url || '-';
+            $('s-method').textContent = $('f-method').value;
+            $('s-users').textContent = users || '-';
+            $('s-ramp').textContent = ramp !== '' ? ramp + ' s' : '-';
+            $('s-duration').textContent = duration ? duration + ' s' : '-';
+            $('s-params').textContent = params > 0 ? params + ' parameter' : '-';
+            $('s-body').textContent = bodyFilled ? $('f-body-type').selectedOptions[0].text : '-';
+            $('s-rate').textContent = rate !== '' ? rate + ' req/s' : 'No limit';
+
+            const checks = {
+                'c-name': name.length > 0,
+                'c-url': validUrl(url),
+                'c-users': inRange(users, 1, 1000),
+                'c-ramp': inRange(ramp, 0, 3600),
+                'c-duration': inRange(duration, 1, 3600),
+            };
+
+            Object.entries(checks).forEach(([id, ok]) => $(id).classList.toggle('ok', ok));
+
+            const rateOk = rate === '' || inRange(rate, 1, 1000);
+            const allOk = Object.values(checks).every(Boolean) && rateOk;
+            const box = $('status-box');
+            box.classList.toggle('ready', allOk);
+            box.textContent = allOk ? 'Configuration ready' : 'Configuration incomplete';
+        }
+
+        $('add-param').addEventListener('click', () => addParam());
+        $('f-method').addEventListener('change', () => { syncBodyState(); update(); });
+
+        ['f-name', 'f-url', 'f-users', 'f-ramp', 'f-duration', 'f-rate', 'f-body', 'f-body-type'].forEach((id) => {
+            $(id).addEventListener('input', update);
+            $(id).addEventListener('change', update);
+        });
+
+        initialParams.forEach((p) => addParam(p.name || '', p.value || ''));
+        syncBodyState();
+        update();
+    </script>
+@endsection

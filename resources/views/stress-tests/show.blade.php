@@ -1,0 +1,205 @@
+@extends('layouts.app')
+
+@section('title', $test->name . ' - RADTEST')
+
+@section('content')
+    <style>
+        .head-row { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+        .title-line { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .back { font-size: 13px; color: var(--text-muted); text-decoration: none; }
+        .back:hover { color: var(--primary); }
+        .status-note { margin: 22px 0; padding: 16px 18px; border-radius: 12px; font-size: 14px; border: 1px solid; }
+        .note-pending   { background: #FEF3C7; border-color: #FDE68A; color: #92400E; }
+        .note-running   { background: var(--primary-light); border-color: #BFDBFE; color: #1D4ED8; }
+        .note-completed { background: #DCFCE7; border-color: #BBF7D0; color: #15803D; }
+        .note-failed    { background: #FEE2E2; border-color: #FECACA; color: #B91C1C; }
+        .note-stopped   { background: #F1F5F9; border-color: var(--border); color: var(--text-muted); }
+        .flash-error { margin: 18px 0 0; padding: 14px 16px; border-radius: 10px; font-size: 14px; background: #FEE2E2; border: 1px solid #FECACA; color: #B91C1C; }
+        .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; }
+        .cfg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px 24px; }
+        .cfg-item .k { font-size: 12px; color: var(--text-muted); }
+        .cfg-item .v { font-size: 15px; font-weight: 500; margin-top: 4px; word-break: break-all; }
+        .cfg-item pre { margin: 4px 0 0; padding: 10px; background: var(--bg); border-radius: 8px; font-size: 12px; white-space: pre-wrap; word-break: break-all; max-height: 180px; overflow: auto; }
+        .section-gap { margin-top: 24px; }
+        .h2 { margin: 0 0 16px; font-size: 16px; font-weight: 600; }
+        .chart-empty { height: 160px; border: 1px dashed var(--border); border-radius: 10px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; color: var(--text-muted); font-size: 13px; }
+        .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+        .btn-danger { background: var(--error); }
+        .btn-danger:hover { background: #DC2626; }
+        @media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+    </style>
+
+    <a class="back" href="{{ route('history') }}">&larr; Kembali ke History</a>
+
+    <div class="head-row" style="margin-top:10px;">
+        <div>
+            <div class="title-line">
+                <h1 class="page-title">{{ $test->name }}</h1>
+                <span class="badge badge-{{ $test->status }}">{{ ucfirst($test->status) }}</span>
+            </div>
+            <p class="page-subtitle">Dibuat {{ $test->created_at->format('d M Y, H:i') }}</p>
+        </div>
+
+        <div style="display:flex; gap:10px;">
+            @if ($test->status === 'running')
+                <form method="POST" action="{{ route('stress-tests.stop', $test) }}" onsubmit="return confirm('Hentikan test ini sekarang?');">
+                    @csrf
+                    <button type="submit" class="btn btn-danger">Stop Test</button>
+                </form>
+            @else
+                <form method="POST" action="{{ route('stress-tests.run', $test) }}">
+                    @csrf
+                    <button type="submit" class="btn">{{ $test->status === 'pending' ? 'Run Test' : 'Run Again' }}</button>
+                </form>
+            @endif
+
+            @if ($test->status !== 'running')
+                <form method="POST" action="{{ route('stress-tests.destroy', $test) }}" onsubmit="return confirm('Hapus test ini beserta file hasilnya? Tindakan ini tidak bisa dibatalkan.');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-secondary" style="color:var(--error);">Delete</button>
+                </form>
+            @endif
+        </div>
+    </div>
+
+    @if (session('error'))
+        <div class="flash-error">{{ session('error') }}</div>
+    @endif
+
+    @switch($test->status)
+        @case('pending')
+            <div class="status-note note-pending">Test ini baru berupa konfigurasi dan <strong>belum dijalankan</strong>. Klik Run Test untuk memulai.</div>
+            @break
+        @case('running')
+            <div class="status-note note-running">
+                <strong>Test sedang berjalan.</strong>
+                Dimulai {{ $test->started_at ? $test->started_at->format('H:i:s') : '-' }}.
+                Halaman ini diperbarui otomatis setiap 3 detik. Jika tidak ada perubahan lama, pastikan queue worker menyala.
+            </div>
+            @break
+        @case('completed')
+            <div class="status-note note-completed">Test selesai{{ $test->completed_at ? ' pada ' . $test->completed_at->format('d M Y, H:i:s') : '' }}.</div>
+            @break
+        @case('failed')
+            <div class="status-note note-failed">
+                <strong>Test gagal.</strong>
+                {{ $test->error_message ?: 'Tidak ada pesan error yang tersimpan.' }}
+            </div>
+            @break
+        @case('stopped')
+            <div class="status-note note-stopped">Test dihentikan sebelum selesai.{{ $test->total_requests !== null ? ' Hasil di bawah hanya mencakup request sampai test dihentikan.' : '' }}</div>
+            @break
+    @endswitch
+
+    <section class="card">
+        <h2 class="h2">Test Result</h2>
+        <div class="result-grid">
+            <div><div class="stat-label">Total Requests</div><div class="stat-number">{{ $test->total_requests !== null ? number_format($test->total_requests) : '-' }}</div></div>
+            <div><div class="stat-label">Successful</div><div class="stat-number">{{ $test->successful_requests !== null ? number_format($test->successful_requests) : '-' }}</div></div>
+            <div><div class="stat-label">Failed</div><div class="stat-number">{{ $test->failed_requests !== null ? number_format($test->failed_requests) : '-' }}</div></div>
+            <div><div class="stat-label">Avg Response</div><div class="stat-number">{{ $test->avg_response_time_ms !== null ? $test->avg_response_time_ms . ' ms' : '-' }}</div></div>
+            <div><div class="stat-label">Max Response</div><div class="stat-number">{{ $test->max_response_time_ms !== null ? $test->max_response_time_ms . ' ms' : '-' }}</div></div>
+            <div><div class="stat-label">Throughput</div><div class="stat-number">{{ $test->throughput !== null ? $test->throughput . ' req/s' : '-' }}</div></div>
+            <div><div class="stat-label">Error Rate</div><div class="stat-number">{{ $test->error_rate !== null ? $test->error_rate . '%' : '-' }}</div></div>
+        </div>
+    </section>
+
+    @if (! empty($series))
+    <section class="two section-gap">
+        <div class="card">
+            <h2 class="h2">Response Time (ms)</h2>
+            <div style="height:260px;"><canvas id="chart-rt"></canvas></div>
+        </div>
+        <div class="card">
+            <h2 class="h2">Throughput (req/s)</h2>
+            <div style="height:260px;"><canvas id="chart-tp"></canvas></div>
+        </div>
+    </section>
+    <p class="muted" style="margin-top:10px;">Setiap titik adalah rata-rata {{ $series['bucket'] }} detik, dihitung dari file hasil JMeter (result.jtl).</p>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        const series = @json($series);
+
+        function makeChart(id, label, data, color, yTitle) {
+            new Chart(document.getElementById(id), {
+                type: 'line',
+                data: {
+                    labels: series.labels,
+                    datasets: [{
+                        label: label,
+                        data: data,
+                        borderColor: color,
+                        backgroundColor: color + '22',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 0,
+                        spanGaps: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { title: { display: true, text: 'Detik sejak test dimulai' } },
+                        y: { beginAtZero: true, title: { display: true, text: yTitle } }
+                    }
+                }
+            });
+        }
+
+        makeChart('chart-rt', 'Avg response time', series.avg, '#3B82F6', 'ms');
+        makeChart('chart-tp', 'Throughput', series.throughput, '#22C55E', 'req/s');
+    </script>
+    @else
+    <section class="two section-gap">
+        <div class="card">
+            <h2 class="h2">Response Time</h2>
+            <div class="chart-empty">Grafik muncul setelah test selesai atau dihentikan dan ada hasil dari JMeter.</div>
+        </div>
+        <div class="card">
+            <h2 class="h2">Throughput</h2>
+            <div class="chart-empty">Grafik muncul setelah test selesai atau dihentikan dan ada hasil dari JMeter.</div>
+        </div>
+    </section>
+    @endif
+
+    <section class="card section-gap">
+        <h2 class="h2">Test Configuration</h2>
+        <div class="cfg-grid">
+            <div class="cfg-item"><div class="k">Target URL</div><div class="v">{{ $test->target_url }}</div></div>
+            <div class="cfg-item"><div class="k">HTTP Method</div><div class="v">{{ $test->method }}</div></div>
+            <div class="cfg-item"><div class="k">Virtual Users</div><div class="v">{{ $test->virtual_users }}</div></div>
+            <div class="cfg-item"><div class="k">Ramp-up</div><div class="v">{{ $test->ramp_up_seconds }} s</div></div>
+            <div class="cfg-item"><div class="k">Duration</div><div class="v">{{ $test->duration_seconds }} s</div></div>
+            <div class="cfg-item"><div class="k">Request Rate</div><div class="v">{{ $test->request_rate ? $test->request_rate . ' req/s' : 'No limit' }}</div></div>
+            <div class="cfg-item"><div class="k">Started At</div><div class="v">{{ $test->started_at ? $test->started_at->format('d M Y, H:i:s') : '-' }}</div></div>
+            <div class="cfg-item"><div class="k">Completed At</div><div class="v">{{ $test->completed_at ? $test->completed_at->format('d M Y, H:i:s') : '-' }}</div></div>
+
+            <div class="cfg-item">
+                <div class="k">Parameters</div>
+                @if (! empty($test->request_params))
+                    <pre>@foreach ($test->request_params as $p){{ $p['name'] }}={{ $p['value'] }}
+@endforeach</pre>
+                @else
+                    <div class="v">-</div>
+                @endif
+            </div>
+
+            <div class="cfg-item">
+                <div class="k">Request Body{{ $test->body_type ? ' (' . strtoupper($test->body_type) . ')' : '' }}</div>
+                @if ($test->request_body)
+                    <pre>{{ $test->request_body }}</pre>
+                @else
+                    <div class="v">-</div>
+                @endif
+            </div>
+        </div>
+    </section>
+
+    @if ($test->status === 'running')
+        <script>setTimeout(() => window.location.reload(), 3000);</script>
+    @endif
+@endsection
