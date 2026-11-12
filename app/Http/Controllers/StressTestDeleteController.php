@@ -9,6 +9,8 @@ class StressTestDeleteController extends Controller
 {
     public function destroy(StressTest $stressTest)
     {
+        abort_unless($stressTest->user_id === auth()->id(), 404);
+
         $id = (int) $stressTest->id;
 
         // Hapus hanya kalau tidak sedang berjalan (atomik)

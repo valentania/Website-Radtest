@@ -12,6 +12,8 @@ class StressTestRunController extends Controller
 {
     public function run(StressTest $stressTest, JmeterService $svc)
     {
+        abort_unless($stressTest->user_id === auth()->id(), 404);
+
         // Periksa dulu supaya pesan penolakan langsung tampil
         try {
             $svc->validate($stressTest);
@@ -55,6 +57,8 @@ class StressTestRunController extends Controller
 
     public function stop(StressTest $stressTest)
     {
+        abort_unless($stressTest->user_id === auth()->id(), 404);
+
         $stopped = StressTest::whereKey($stressTest->id)
             ->where('status', 'running')
             ->update([

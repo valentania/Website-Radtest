@@ -9,7 +9,7 @@ class StressTestController extends Controller
 {
     public function index()
     {
-        $tests = StressTest::latest()->get();
+        $tests = auth()->user()->stressTests()->latest()->get();
 
         $completed = $tests->where('status', 'completed');
         $failed = $tests->where('status', 'failed');
@@ -94,7 +94,7 @@ class StressTestController extends Controller
             ? $request->query('status')
             : null;
 
-        $query = StressTest::latest();
+        $query = auth()->user()->stressTests()->latest();
 
         if ($status) {
             $query->where('status', $status);
@@ -102,7 +102,7 @@ class StressTestController extends Controller
 
         $tests = $query->get();
 
-        $counts = StressTest::selectRaw('status, COUNT(*) as total')
+        $counts = auth()->user()->stressTests()->selectRaw('status, COUNT(*) as total')
             ->groupBy('status')
             ->pluck('total', 'status');
 
@@ -117,6 +117,8 @@ class StressTestController extends Controller
 
     public function show(StressTest $stressTest)
     {
+        abort_unless($stressTest->user_id === auth()->id(), 404);
+
         $series = null;
 
         if (in_array($stressTest->status, ['completed', 'stopped'], true)) {

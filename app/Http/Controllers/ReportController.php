@@ -8,7 +8,7 @@ class ReportController extends Controller
 {
     public function index()
     {
-        $tests = StressTest::whereIn('status', ['completed', 'stopped'])
+        $tests = auth()->user()->stressTests()->whereIn('status', ['completed', 'stopped'])
             ->whereNotNull('total_requests')
             ->orderByDesc('completed_at')
             ->orderByDesc('id')

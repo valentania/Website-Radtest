@@ -40,7 +40,7 @@
     <section class="banner">
         <div class="banner-top">
             <div>
-                <h1>Welcome Back, Valentania!</h1>
+                <h1>Welcome Back, {{ auth()->user()->name }}!</h1>
                 <p>Here's your stress testing performance overview.</p>
             </div>
             <div class="date-pill">{{ now()->format('l, d M Y') }}</div>
