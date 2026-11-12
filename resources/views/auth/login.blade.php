@@ -1,47 +1,45 @@
-<x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+@extends('layouts.auth')
+
+@section('title', 'Login - RADTEST')
+
+@section('content')
+    <h1>Welcome Back</h1>
+
+    @if (session('status'))
+        <div class="status">{{ session('status') }}</div>
+    @endif
 
     <form method="POST" action="{{ route('login') }}">
         @csrf
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        <div class="field">
+            <input type="email" name="email" value="{{ old('email') }}" placeholder="Email" required autofocus autocomplete="username">
+            @error('email') <div class="err">{{ $message }}</div> @enderror
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div class="field">
+            <input type="password" name="password" placeholder="Password" required autocomplete="current-password">
+            @error('password') <div class="err">{{ $message }}</div> @enderror
         </div>
 
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
-            </label>
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
+        <div class="row">
+            <label><input type="checkbox" name="remember"> Remember me</label>
             @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
+                <a href="{{ route('password.request') }}">Forgot password?</a>
             @endif
-
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
         </div>
+
+        <button type="submit" class="btn-main">Login</button>
     </form>
-</x-guest-layout>
+
+    <div class="or">or</div>
+
+    <div class="btn-google" title="Belum tersedia">
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-2.7-.4-3.9H24v7.4h12c-.2 1.9-1.6 4.7-4.5 6.6l-.1.3 6.5 5 .5.1C42.600 36.200 45 30.900 45 24.500z"/><path fill="#34A853" d="M24 46c5.900 0 10.900-2 14.500-5.300l-6.900-5.400c-1.800 1.300-4.300 2.200-7.600 2.200-5.800 0-10.700-3.900-12.400-9.200l-.3 0-6.700 5.200-.1.2C8.200 41.200 15.500 46 24 46z"/><path fill="#FBBC05" d="M11.600 28.300c-.5-1.300-.7-2.700-.7-4.300s.3-3 .7-4.300l-.1-.3-6.800-5.300-.2.100C3.200 17.100 2.500 20.500 2.500 24s.8 6.900 2.200 9.800l6.900-5.500z"/><path fill="#EA4335" d="M24 10.500c4.100 0 6.900 1.800 8.500 3.300l6.200-6C34.900 4.200 29.900 2 24 2 15.500 2 8.200 6.800 4.700 14.200l6.900 5.500C13.300 14.400 18.200 10.500 24 10.500z"/></svg>
+        Google <span class="soon">Soon</span>
+    </div>
+
+    @if (Route::has('register'))
+        <div class="switch">Don't have an account? <a href="{{ route('register') }}">Sign up</a></div>
+    @endif
+@endsection

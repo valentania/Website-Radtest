@@ -14,10 +14,12 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('guest')->group(function () {
     // REGISTER DITUTUP: akun dibuat manual oleh admin (pengguna internal).
     // Untuk membuka lagi, hapus tanda komentar di bawah ini.
-    // Route::get('register', [RegisteredUserController::class, 'create'])
-    //     ->name('register');
-    //
-    // Route::post('register', [RegisteredUserController::class, 'store']);
+    if (config('radtest.registration_enabled')) {
+        Route::get('register', [RegisteredUserController::class, 'create'])
+            ->name('register');
+
+        Route::post('register', [RegisteredUserController::class, 'store']);
+    }
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
