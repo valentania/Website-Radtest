@@ -1,29 +1,105 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Profile') }}
-        </h2>
-    </x-slot>
+@extends('layouts.app')
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-profile-information-form')
-                </div>
-            </div>
+@section('title', 'Profile - RADTEST')
 
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-password-form')
-                </div>
-            </div>
+@section('content')
+    <style>
+        .pf-grid { display: grid; gap: 20px; max-width: 720px; margin-top: 24px; }
+        .pf-card h2 { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
+        .pf-card .sub { margin: 0 0 18px; font-size: 13px; color: var(--text-muted); }
+        .pf-ok { color: #15803D; font-size: 13px; margin-left: 12px; }
+        .pf-danger { border-color: #FECACA; }
+        .btn-danger { background: var(--error); }
+        .btn-danger:hover { background: #DC2626; }
+        .warn { background: #FEF3C7; color: #92400E; border-radius: 10px; padding: 12px 14px; font-size: 13px; margin-bottom: 16px; }
+    </style>
 
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.delete-user-form')
-                </div>
-            </div>
-        </div>
+    <a href="{{ route('settings') }}" style="font-size:13px; color:var(--text-muted); text-decoration:none;">&larr; Kembali ke Settings</a>
+    <h1 class="page-title">Profile</h1>
+    <p class="page-subtitle">Kelola informasi akun dan keamanan.</p>
+
+    <div class="pf-grid">
+        {{-- Informasi profil --}}
+        <section class="card pf-card">
+            <h2>Profile Information</h2>
+            <p class="sub">Ubah nama dan email akunmu.</p>
+
+            <form method="POST" action="{{ route('profile.update') }}">
+                @csrf
+                @method('PATCH')
+
+                <label>
+                    Name
+                    <input type="text" name="name" value="{{ old('name', $user->name) }}" required autocomplete="name">
+                    @error('name') <div class="error">{{ $message }}</div> @enderror
+                </label>
+
+                <label>
+                    Email
+                    <input type="email" name="email" value="{{ old('email', $user->email) }}" required autocomplete="username">
+                    @error('email') <div class="error">{{ $message }}</div> @enderror
+                </label>
+
+                <button type="submit" class="btn">Save</button>
+                @if (session('status') === 'profile-updated')
+                    <span class="pf-ok">Tersimpan.</span>
+                @endif
+            </form>
+        </section>
+
+        {{-- Ganti password --}}
+        <section class="card pf-card" id="password">
+            <h2>Change Password</h2>
+            <p class="sub">Gunakan password panjang (minimal 12 karakter) dan unik.</p>
+
+            <form method="POST" action="{{ route('password.update') }}">
+                @csrf
+                @method('PUT')
+
+                <label>
+                    Current password
+                    <input type="password" name="current_password" autocomplete="current-password">
+                    @error('current_password', 'updatePassword') <div class="error">{{ $message }}</div> @enderror
+                </label>
+
+                <label>
+                    New password
+                    <input type="password" name="password" autocomplete="new-password">
+                    @error('password', 'updatePassword') <div class="error">{{ $message }}</div> @enderror
+                </label>
+
+                <label>
+                    Confirm new password
+                    <input type="password" name="password_confirmation" autocomplete="new-password">
+                    @error('password_confirmation', 'updatePassword') <div class="error">{{ $message }}</div> @enderror
+                </label>
+
+                <button type="submit" class="btn">Update Password</button>
+                @if (session('status') === 'password-updated')
+                    <span class="pf-ok">Password diperbarui.</span>
+                @endif
+            </form>
+        </section>
+
+        {{-- Hapus akun --}}
+        <section class="card pf-card pf-danger">
+            <h2 style="color:var(--error);">Delete Account</h2>
+            <p class="sub">Akun dan <strong>semua test beserta hasilnya</strong> akan dihapus permanen.</p>
+
+            <div class="warn">Tindakan ini tidak bisa dibatalkan. Masukkan password untuk melanjutkan.</div>
+
+            <form method="POST" action="{{ route('profile.destroy') }}" onsubmit="return confirm('Hapus akun ini beserta semua test? Tindakan ini tidak bisa dibatalkan.');">
+                @csrf
+                @method('DELETE')
+
+                <label>
+                    Password
+                    <input type="password" name="password" autocomplete="current-password">
+                    @error('password', 'userDeletion') <div class="error">{{ $message }}</div> @enderror
+                </label>
+
+                <button type="submit" class="btn btn-danger">Delete Account</button>
+            </form>
+        </section>
     </div>
-</x-app-layout>
+@endsection

@@ -80,22 +80,22 @@
                         <label>
                             HTTP Method <span class="req">*</span>
                             <select id="f-method" name="method">
-                                <option value="GET" @selected(old('method', 'GET') === 'GET')>GET</option>
-                                <option value="POST" @selected(old('method') === 'POST')>POST</option>
+                                <option value="GET" @selected(old('method', $defaults['method']) === 'GET')>GET</option>
+                                <option value="POST" @selected(old('method', $defaults['method']) === 'POST')>POST</option>
                             </select>
                             @error('method') <div class="error">{{ $message }}</div> @enderror
                         </label>
 
                         <label>
                             Virtual Users <span class="req">*</span>
-                            <input type="number" id="f-users" name="virtual_users" value="{{ old('virtual_users', 10) }}" min="1" max="1000">
+                            <input type="number" id="f-users" name="virtual_users" value="{{ old('virtual_users', $defaults['users']) }}" min="1" max="1000">
                             <div class="hint">1 - 1000</div>
                             @error('virtual_users') <div class="error">{{ $message }}</div> @enderror
                         </label>
 
                         <label>
                             Ramp-up (detik) <span class="req">*</span>
-                            <input type="number" id="f-ramp" name="ramp_up_seconds" value="{{ old('ramp_up_seconds', 10) }}" min="0" max="3600">
+                            <input type="number" id="f-ramp" name="ramp_up_seconds" value="{{ old('ramp_up_seconds', $defaults['ramp']) }}" min="0" max="3600">
                             <div class="hint">Waktu menaikkan user bertahap</div>
                             @error('ramp_up_seconds') <div class="error">{{ $message }}</div> @enderror
                         </label>
@@ -104,7 +104,7 @@
                     <div class="form-grid-3">
                         <label>
                             Duration (detik) <span class="req">*</span>
-                            <input type="number" id="f-duration" name="duration_seconds" value="{{ old('duration_seconds', 60) }}" min="1" max="3600">
+                            <input type="number" id="f-duration" name="duration_seconds" value="{{ old('duration_seconds', $defaults['duration']) }}" min="1" max="3600">
                             <div class="hint">1 - 3600</div>
                             @error('duration_seconds') <div class="error">{{ $message }}</div> @enderror
                         </label>

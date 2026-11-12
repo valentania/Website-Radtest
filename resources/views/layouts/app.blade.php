@@ -317,7 +317,9 @@
         <a class="nav-link {{ request()->routeIs('reports') ? 'active' : '' }}" href="{{ route('reports') }}">
             Report
         </a>
-        <div class="nav-link disabled">Settings <span class="soon">Soon</span></div>
+        <a class="nav-link {{ request()->routeIs('settings', 'profile.edit') ? 'active' : '' }}" href="{{ route('settings') }}">
+            Settings
+        </a>
     </aside>
 
     <div class="main">
@@ -339,7 +341,7 @@
                 </span>
                 <div class="profile">
                     <div class="avatar">{{ strtoupper(mb_substr(auth()->user()->name ?? 'U', 0, 1)) }}</div>
-                    <span>{{ auth()->user()->name ?? '' }}</span>
+                    <a href="{{ route('settings') }}" title="Settings" style="display:flex; align-items:center; gap:10px; color:inherit; text-decoration:none;"><span>{{ auth()->user()->name ?? '' }}</span></a>
                     <form method="POST" action="{{ route('logout') }}" style="margin:0;">
                         @csrf
                         <button type="submit" class="btn btn-secondary" style="padding:6px 12px; font-size:13px;">Logout</button>

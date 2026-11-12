@@ -136,7 +136,7 @@ class StressTestController extends Controller
 
     public function create()
     {
-        return view('stress-tests.create');
+        return view('stress-tests.create', ['defaults' => \App\Http\Controllers\SettingsController::defaultsFor(auth()->user())]);
     }
 
     public function store(Request $request)
