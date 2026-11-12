@@ -208,6 +208,7 @@ class StressTestController extends Controller
         }
 
         $validated['status'] = 'pending';
+        $validated['user_id'] = $request->user()->id;
 
         $test = StressTest::create($validated);
 

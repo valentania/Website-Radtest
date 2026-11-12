@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class StressTest extends Model
 {
     protected $fillable = [
+        'user_id',
         'name',
         'target_url',
         'method',
