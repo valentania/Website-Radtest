@@ -64,3 +64,11 @@ Route::middleware('auth')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::view('/settings/password', 'settings.password')->name('settings.password');
 });
+
+Route::middleware('auth')->group(function () {
+    Route::get('/settings/general', [App\Http\Controllers\GeneralSettingsController::class, 'show'])->name('settings.general');
+    Route::put('/settings/general', [App\Http\Controllers\GeneralSettingsController::class, 'update'])->name('settings.general.update');
+    Route::post('/settings/general/test-connection', [App\Http\Controllers\GeneralSettingsController::class, 'testConnection'])
+        ->middleware('throttle:6,1')
+        ->name('settings.general.test');
+});

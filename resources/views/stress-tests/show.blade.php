@@ -47,7 +47,7 @@
                     <button type="submit" class="btn btn-danger">Stop Test</button>
                 </form>
             @else
-                <form method="POST" action="{{ route('stress-tests.run', $test) }}">
+                <form method="POST" action="{{ route('stress-tests.run', $test) }}" @if (\App\Http\Controllers\GeneralSettingsController::confirmRun(auth()->user())) data-confirm="Test akan dijalankan ke target yang tertera. Pastikan kamu memiliki izin untuk menguji target ini." data-confirm-title="Jalankan test?" data-confirm-ok="Run Test" @endif>
                     @csrf
                     <button type="submit" class="btn">{{ $test->status === 'pending' ? 'Run Test' : 'Run Again' }}</button>
                 </form>
