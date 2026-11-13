@@ -82,24 +82,25 @@
         </section>
 
         {{-- Hapus akun --}}
-        <section class="card pf-card pf-danger">
+        <section class="card pf-card pf-danger" id="delete">
             <h2 style="color:var(--error);">Delete Account</h2>
             <p class="sub">Akun dan <strong>semua test beserta hasilnya</strong> akan dihapus permanen.</p>
 
             <div class="warn">Tindakan ini tidak bisa dibatalkan. Masukkan password untuk melanjutkan.</div>
 
-            <form method="POST" action="{{ route('profile.destroy') }}" onsubmit="return confirm('Hapus akun ini beserta semua test? Tindakan ini tidak bisa dibatalkan.');">
+            <form method="POST" action="{{ route('profile.destroy') }}" data-confirm="Akun dan semua test beserta hasilnya akan dihapus permanen." data-confirm-title="Hapus akun?" data-confirm-ok="Hapus Akun">
                 @csrf
                 @method('DELETE')
 
                 <label>
                     Password
-                    <input type="password" name="password" autocomplete="current-password">
+                    <input type="password" id="del-pass" name="password" autocomplete="current-password" required>
                     @error('password', 'userDeletion') <div class="error">{{ $message }}</div> @enderror
                 </label>
 
-                <button type="submit" class="btn btn-danger">Delete Account</button>
+                <button type="submit" id="del-btn" class="btn btn-danger" disabled>Delete Account</button>
             </form>
         </section>
     </div>
+@include('partials.delete-guard')
 @endsection
