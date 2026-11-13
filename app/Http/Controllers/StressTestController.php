@@ -84,7 +84,21 @@ class StressTestController extends Controller
             'max_users' => $maxUsers ? ['value' => (int) $maxUsers->virtual_users, 'test' => $maxUsers] : null,
         ];
 
-        return view('dashboard', compact('tests', 'recentTests', 'stats', 'statusCounts', 'donut', 'insight'));
+        $dashTest = $tests->where('status', 'completed')->first();
+        $dashSeries = null;
+
+        if ($dashTest) {
+            try {
+                $dashSeries = \App\Services\JtlTimeSeries::fromFile(
+                    storage_path('app/jmeter/test-' . (int) $dashTest->id . '/result.jtl')
+                );
+            } catch (\Throwable $e) {
+                $dashSeries = null;
+            }
+        }
+
+        return view('dashboard', compact('tests', 'recentTests', 'stats', 'statusCounts', 'donut', 'insight', 'dashTest', 'dashSeries'));
+
     }
 
     public function history(Request $request)

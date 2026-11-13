@@ -83,7 +83,37 @@
         <div class="card">
             <h2 class="card-title">Response Time &amp; Throughput</h2>
             <p class="card-sub">Performance metrics from your stress tests</p>
-            <div class="chart-empty">Grafik akan muncul setelah ada hasil pengujian dari JMeter.</div>
+            @if (! empty($dashSeries) && $dashTest)
+            <p class="muted" style="margin:-8px 0 10px;">Dari test terakhir yang selesai: <a href="{{ route('stress-tests.show', $dashTest) }}" style="color:var(--primary); text-decoration:none; font-weight:600;">{{ $dashTest->name }}</a></p>
+            <div style="height:260px;"><canvas id="dash-chart"></canvas></div>
+            <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+            <script>
+                const ds = @json($dashSeries);
+                new Chart(document.getElementById('dash-chart'), {
+                    type: 'line',
+                    data: {
+                        labels: ds.labels,
+                        datasets: [
+                            { label: 'Avg response (ms)', data: ds.avg, borderColor: '#3B82F6', backgroundColor: '#3B82F622', fill: true, tension: 0.3, pointRadius: 0, yAxisID: 'y' },
+                            { label: 'Throughput (req/s)', data: ds.throughput, borderColor: '#22C55E', tension: 0.3, pointRadius: 0, yAxisID: 'y1' }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        scales: {
+                            x: { title: { display: true, text: 'Detik sejak test dimulai' } },
+                            y: { beginAtZero: true, position: 'left', title: { display: true, text: 'ms' } },
+                            y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'req/s' } }
+                        }
+                    }
+                });
+            </script>
+            @else
+            <div class="chart-empty">Grafik akan muncul setelah ada test yang selesai dijalankan.</div>
+            @endif
+
         </div>
 
         <div class="card">
@@ -225,8 +255,8 @@
             <a class="qa qa-green" href="#history">
                 <strong>View History</strong><span>See previous test runs</span>
             </a>
-            <div class="qa qa-soon"><strong>Generate Report (Soon)</strong><span>Create performance report</span></div>
-            <div class="qa qa-soon"><strong>Settings (Soon)</strong><span>Configure RADTEST</span></div>
+            <a class="qa" style="background:#FECACA;" href="{{ route('reports') }}"><strong>Generate Report</strong><span>Create performance report</span></a>
+            <a class="qa" style="background:#E9D5FF;" href="{{ route('settings') }}"><strong>Settings</strong><span>Configure RADTEST</span></a>
         </div>
     </section>
 @endsection
