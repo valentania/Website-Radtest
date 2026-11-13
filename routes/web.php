@@ -55,3 +55,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/settings', [App\Http\Controllers\SettingsController::class, 'show'])->name('settings');
     Route::put('/settings', [App\Http\Controllers\SettingsController::class, 'update'])->name('settings.update');
 });
+
+Route::middleware('auth')->group(function () {
+    Route::get('/settings/notifications', [App\Http\Controllers\NotificationSettingsController::class, 'show'])->name('settings.notifications');
+    Route::put('/settings/notifications', [App\Http\Controllers\NotificationSettingsController::class, 'update'])->name('settings.notifications.update');
+});

@@ -38,11 +38,7 @@
         @method('PUT')
 
         <div class="st-grid">
-            <nav class="card st-nav">
-                <a href="{{ route('profile.edit') }}">Profile</a>
-                <a href="#general">General</a>
-                <a href="#notification">Notification</a>
-            </nav>
+            @include('settings._nav', ['active' => 'profile'])
 
             <div class="st-col">
                 {{-- Profile --}}

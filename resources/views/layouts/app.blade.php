@@ -317,7 +317,7 @@
         <a class="nav-link {{ request()->routeIs('reports') ? 'active' : '' }}" href="{{ route('reports') }}">
             Report
         </a>
-        <a class="nav-link {{ request()->routeIs('settings', 'profile.edit') ? 'active' : '' }}" href="{{ route('settings') }}">
+        <a class="nav-link {{ request()->routeIs('settings*', 'profile.edit') ? 'active' : '' }}" href="{{ route('settings') }}">
             Settings
         </a>
     </aside>
