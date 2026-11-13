@@ -244,6 +244,8 @@
         @endif
     </section>
 
+    @include('partials.dashboard-activity')
+
     {{-- Quick Actions --}}
     <section class="card">
         <h2 class="card-title">Quick Actions</h2>
