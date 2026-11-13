@@ -60,3 +60,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/settings/notifications', [App\Http\Controllers\NotificationSettingsController::class, 'show'])->name('settings.notifications');
     Route::put('/settings/notifications', [App\Http\Controllers\NotificationSettingsController::class, 'update'])->name('settings.notifications.update');
 });
+
+Route::middleware('auth')->group(function () {
+    Route::view('/settings/password', 'settings.password')->name('settings.password');
+});

@@ -64,7 +64,7 @@
                         <input type="text" value="User" disabled>
                     </label>
 
-                    <a class="btn btn-secondary" style="color:var(--primary); border-color:var(--primary);" href="{{ route('profile.edit') }}#password">Change Password</a>
+                    <a class="btn btn-secondary" style="color:var(--primary); border-color:var(--primary);" href="{{ route('settings.password') }}">Change Password</a>
                     <a href="{{ route('profile.edit') }}#delete" style="display:block; margin-top:14px; font-size:13px; color:var(--error); text-decoration:none;">Delete Account</a>
                 </section>
 
