@@ -42,7 +42,7 @@
 
         <div style="display:flex; gap:10px;">
             @if ($test->status === 'running')
-                <form method="POST" action="{{ route('stress-tests.stop', $test) }}" onsubmit="return confirm('Hentikan test ini sekarang?');">
+                <form method="POST" action="{{ route('stress-tests.stop', $test) }}" data-confirm="Test akan dihentikan sekarang. Hasil parsial sampai saat ini tetap disimpan." data-confirm-title="Stop test?" data-confirm-ok="Stop Test">
                     @csrf
                     <button type="submit" class="btn btn-danger">Stop Test</button>
                 </form>
@@ -54,7 +54,7 @@
             @endif
 
             @if ($test->status !== 'running')
-                <form method="POST" action="{{ route('stress-tests.destroy', $test) }}" onsubmit="return confirm('Hapus test ini beserta file hasilnya? Tindakan ini tidak bisa dibatalkan.');">
+                <form method="POST" action="{{ route('stress-tests.destroy', $test) }}" data-confirm="Test beserta file hasilnya akan dihapus permanen dan tidak bisa dikembalikan." data-confirm-title="Hapus test?" data-confirm-ok="Hapus">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-secondary" style="color:var(--error);">Delete</button>

@@ -358,5 +358,6 @@
             @yield('content')
         </main>
     </div>
+    @include('partials.confirm-dialog')
 </body>
 </html>
