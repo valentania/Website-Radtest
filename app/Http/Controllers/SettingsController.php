@@ -43,6 +43,7 @@ class SettingsController extends Controller
             'def_duration' => ['required', 'in:30,60,120,300,600,1800,3600'],
             'def_ramp' => ['required', 'in:0,5,10,30,60'],
             'def_method' => ['required', 'in:GET,POST'],
+            'timezone' => ['required', 'in:Asia/Jakarta,Asia/Makassar,Asia/Jayapura'],
             'notify' => ['nullable', 'array'],
         ]);
 
@@ -61,6 +62,7 @@ class SettingsController extends Controller
             'method' => $data['def_method'],
         ];
         $s['notify'] = $notify;
+        $s['timezone'] = $data['timezone'];
 
         $user->name = $data['name'];
         $user->settings = json_encode($s);

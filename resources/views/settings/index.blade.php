@@ -96,20 +96,7 @@
 
             <div class="st-col">
                 {{-- Preferences --}}
-                <section class="card st-card" id="general">
-                    <h2>Preferences <span class="tag">Soon</span></h2>
-                    <p class="sub">Belum dapat diubah di versi ini</p>
-
-                    <label>Language
-                        <select disabled><option>English</option></select>
-                    </label>
-                    <label>Time Zone
-                        <select disabled><option>Asia/Jakarta (GMT+7)</option></select>
-                    </label>
-                    <label>Theme
-                        <select disabled><option>Light</option></select>
-                    </label>
-                </section>
+                @include('partials.settings-preferences')
 
                 {{-- Test Defaults --}}
                 <section class="card st-card">

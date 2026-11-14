@@ -38,8 +38,10 @@ class StressTest extends Model
     {
         return [
             'request_params' => 'array',
-            'started_at' => 'datetime',
-            'completed_at' => 'datetime',
+            'started_at' => \App\Casts\UserTimezone::class,
+            'created_at' => \App\Casts\UserTimezone::class,
+            'updated_at' => \App\Casts\UserTimezone::class,
+            'completed_at' => \App\Casts\UserTimezone::class,
             'avg_response_time_ms' => 'decimal:2',
             'max_response_time_ms' => 'decimal:2',
             'throughput' => 'decimal:2',
