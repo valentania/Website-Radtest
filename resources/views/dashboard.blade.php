@@ -61,60 +61,11 @@
     </section>
 
     {{-- Kartu statistik --}}
-    <section class="grid">
-        <div class="card"><div class="stat-label">Total Tests</div><div class="stat-number">{{ $stats['total'] }}</div></div>
-        <div class="card"><div class="stat-label">Running Tests</div><div class="stat-number">{{ $stats['running'] }}</div></div>
-        <div class="card">
-            <div class="stat-label">Success Rate</div>
-            <div class="stat-number">{{ $stats['success_rate'] !== null ? $stats['success_rate'] . '%' : '-' }}</div>
-        </div>
-        <div class="card">
-            <div class="stat-label">Failed Rate</div>
-            <div class="stat-number">{{ $stats['failed_rate'] !== null ? $stats['failed_rate'] . '%' : '-' }}</div>
-        </div>
-        <div class="card">
-            <div class="stat-label">Avg Response Time</div>
-            <div class="stat-number">{{ $stats['avg_response_time'] !== null ? $stats['avg_response_time'] . ' ms' : '-' }}</div>
-        </div>
-    </section>
+    @include('partials.dashboard-stats')
 
     {{-- Grafik + donut --}}
     <section class="two-col">
-        <div class="card">
-            <h2 class="card-title">Response Time &amp; Throughput</h2>
-            <p class="card-sub">Performance metrics from your stress tests</p>
-            @if (! empty($dashSeries) && $dashTest)
-            <p class="muted" style="margin:-8px 0 10px;">Dari test terakhir yang selesai: <a href="{{ route('stress-tests.show', $dashTest) }}" style="color:var(--primary); text-decoration:none; font-weight:600;">{{ $dashTest->name }}</a></p>
-            <div style="height:260px;"><canvas id="dash-chart"></canvas></div>
-            <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-            <script>
-                const ds = @json($dashSeries);
-                new Chart(document.getElementById('dash-chart'), {
-                    type: 'line',
-                    data: {
-                        labels: ds.labels,
-                        datasets: [
-                            { label: 'Avg response (ms)', data: ds.avg, borderColor: '#3B82F6', backgroundColor: '#3B82F622', fill: true, tension: 0.3, pointRadius: 0, yAxisID: 'y' },
-                            { label: 'Throughput (req/s)', data: ds.throughput, borderColor: '#22C55E', tension: 0.3, pointRadius: 0, yAxisID: 'y1' }
-                        ]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        interaction: { mode: 'index', intersect: false },
-                        scales: {
-                            x: { title: { display: true, text: 'Detik sejak test dimulai' } },
-                            y: { beginAtZero: true, position: 'left', title: { display: true, text: 'ms' } },
-                            y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'req/s' } }
-                        }
-                    }
-                });
-            </script>
-            @else
-            <div class="chart-empty">Grafik akan muncul setelah ada test yang selesai dijalankan.</div>
-            @endif
-
-        </div>
+        @include('partials.dashboard-chart')
 
         <div class="card">
             <h2 class="card-title">Test Status</h2>
