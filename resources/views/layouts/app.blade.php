@@ -329,7 +329,7 @@
                     <circle cx="11" cy="11" r="7"></circle>
                     <path d="M21 21l-4.3-4.3"></path>
                 </svg>
-                <input type="text" placeholder="Search (belum tersedia)" disabled>
+                <form method="GET" action="{{ route('search') }}" style="margin:0; flex:1;"><input type="search" name="q" value="{{ request('q') }}" maxlength="100" placeholder="Search test atau target URL" autocomplete="off"></form>
             </div>
 
             <div class="topbar-right">

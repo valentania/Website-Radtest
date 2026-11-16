@@ -14,6 +14,7 @@
         @media (max-width: 1100px) { .pw-layout { grid-template-columns: 1fr; } }
     </style>
 
+    @include('partials.back-link')
     <h1 class="page-title">Settings</h1>
     <p class="page-subtitle">Manage your RADTEST application preferences and configuration</p>
 

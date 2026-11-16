@@ -72,3 +72,7 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:6,1')
         ->name('settings.general.test');
 });
+
+Route::middleware('auth')->group(function () {
+    Route::get('/search', [App\Http\Controllers\SearchController::class, 'index'])->name('search');
+});
