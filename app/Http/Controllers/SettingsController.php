@@ -41,10 +41,6 @@ class SettingsController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', \Illuminate\Validation\Rule::unique('users', 'email')->ignore($request->user()->id)],
             'current_password' => [\Illuminate\Validation\Rule::requiredIf(fn () => strtolower((string) $request->input('email')) !== strtolower($request->user()->email)), 'nullable', 'current_password'],
-            'def_users' => ['required', 'integer', 'min:1', 'max:1000'],
-            'def_duration' => ['required', 'in:30,60,120,300,600,1800,3600'],
-            'def_ramp' => ['required', 'in:0,5,10,30,60'],
-            'def_method' => ['required', 'in:GET,POST'],
             'timezone' => ['required', 'in:Asia/Jakarta,Asia/Makassar,Asia/Jayapura'],
             'notify' => ['nullable', 'array'],
         ]);
@@ -57,12 +53,6 @@ class SettingsController extends Controller
         $user = $request->user();
         $s = self::read($user);
 
-        $s['defaults'] = [
-            'users' => (int) $data['def_users'],
-            'duration' => (int) $data['def_duration'],
-            'ramp' => (int) $data['def_ramp'],
-            'method' => $data['def_method'],
-        ];
         $s['notify'] = $notify;
         $s['timezone'] = $data['timezone'];
 

@@ -115,50 +115,6 @@
                 {{-- Preferences --}}
                 @include('partials.settings-preferences')
 
-                {{-- Test Defaults --}}
-                <section class="card st-card">
-                    <h2>Test Defaults</h2>
-                    <p class="sub">Dipakai sebagai isian awal di form New Stress Test</p>
-
-                    <div class="two">
-                        <label>
-                            Default Virtual Users
-                            <input type="number" name="def_users" min="1" max="1000" value="{{ old('def_users', $defaults['users']) }}">
-                            @error('def_users') <div class="error">{{ $message }}</div> @enderror
-                        </label>
-
-                        <label>
-                            Default Test Duration
-                            <select name="def_duration">
-                                @foreach ([30, 60, 120, 300, 600, 1800, 3600] as $d)
-                                    <option value="{{ $d }}" @selected((int) old('def_duration', $defaults['duration']) === $d)>{{ $d }} Second</option>
-                                @endforeach
-                            </select>
-                            @error('def_duration') <div class="error">{{ $message }}</div> @enderror
-                        </label>
-
-                        <label>
-                            Default Ramp-Up Time
-                            <select name="def_ramp">
-                                @foreach ([0, 5, 10, 30, 60] as $r)
-                                    <option value="{{ $r }}" @selected((int) old('def_ramp', $defaults['ramp']) === $r)>{{ $r }} Second</option>
-                                @endforeach
-                            </select>
-                            @error('def_ramp') <div class="error">{{ $message }}</div> @enderror
-                        </label>
-
-                        <label>
-                            Default HTTP Method
-                            <select name="def_method">
-                                <option value="GET" @selected(old('def_method', $defaults['method']) === 'GET')>GET</option>
-                                <option value="POST" @selected(old('def_method', $defaults['method']) === 'POST')>POST</option>
-                            </select>
-                            @error('def_method') <div class="error">{{ $message }}</div> @enderror
-                        </label>
-                    </div>
-
-                    <div class="note">These values are only default and can be changed for each stress test. Saat dijalankan, batas sementara adalah 100 virtual users dan 300 detik.</div>
-                </section>
             </div>
         </div>
 
