@@ -82,3 +82,10 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:10,1')->name('settings.avatar');
     Route::delete('/settings/avatar', [App\Http\Controllers\AvatarController::class, 'destroy'])->name('settings.avatar.delete');
 });
+
+Route::middleware('auth')->group(function () {
+    Route::get('/notifications/{id}', [App\Http\Controllers\NotificationController::class, 'open'])
+        ->whereNumber('id')->name('notifications.open');
+    Route::post('/notifications/read-all', [App\Http\Controllers\NotificationController::class, 'readAll'])
+        ->name('notifications.readall');
+});

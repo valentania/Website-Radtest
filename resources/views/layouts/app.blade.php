@@ -333,12 +333,7 @@
             </div>
 
             <div class="topbar-right">
-                <span class="icon-btn" title="Notifikasi belum tersedia">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                        <path d="M13.7 21a2 2 0 0 1-3.4 0"></path>
-                    </svg>
-                </span>
+                @include('partials.bell')
                 <div class="profile">
                     @if (auth()->user()->avatar_path)<img src="{{ asset('storage/' . auth()->user()->avatar_path) }}" alt="" style="width:34px; height:34px; border-radius:50%; object-fit:cover;">@else<div class="avatar">{{ strtoupper(mb_substr(auth()->user()->name ?? 'U', 0, 1)) }}</div>@endif
                     <a href="{{ route('settings') }}" title="Settings" style="display:flex; align-items:center; gap:10px; color:inherit; text-decoration:none;"><span>{{ auth()->user()->name ?? '' }}</span></a>
