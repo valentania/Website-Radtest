@@ -56,8 +56,25 @@
 
                     <label>
                         Email Address
-                        <input type="email" value="{{ $user->email }}" disabled>
+                        <input type="email" id="em-input" name="email" value="{{ old('email', $user->email) }}" maxlength="255" required autocomplete="off">
+                        @error('email') <div class="error">{{ $message }}</div> @enderror
                     </label>
+
+                    <label id="em-pass" style="{{ $errors->has('current_password') ? '' : 'display:none;' }}">
+                        Password saat ini (wajib untuk mengubah email)
+                        <input type="password" name="current_password" autocomplete="current-password">
+                        @error('current_password') <div class="error">{{ $message }}</div> @enderror
+                    </label>
+                    <script>
+                        (function () {
+                            var i = document.getElementById('em-input');
+                            var orig = i.defaultValue.toLowerCase();
+                            i.addEventListener('input', function () {
+                                document.getElementById('em-pass').style.display = i.value.toLowerCase() !== orig ? 'block' : 'none';
+                            });
+                        })();
+                    </script>
+
 
                     <label>
                         Role

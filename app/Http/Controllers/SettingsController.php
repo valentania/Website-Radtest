@@ -39,6 +39,8 @@ class SettingsController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', \Illuminate\Validation\Rule::unique('users', 'email')->ignore($request->user()->id)],
+            'current_password' => [\Illuminate\Validation\Rule::requiredIf(fn () => strtolower((string) $request->input('email')) !== strtolower($request->user()->email)), 'nullable', 'current_password'],
             'def_users' => ['required', 'integer', 'min:1', 'max:1000'],
             'def_duration' => ['required', 'in:30,60,120,300,600,1800,3600'],
             'def_ramp' => ['required', 'in:0,5,10,30,60'],
@@ -65,6 +67,7 @@ class SettingsController extends Controller
         $s['timezone'] = $data['timezone'];
 
         $user->name = $data['name'];
+        $user->email = strtolower($data['email']);
         $user->settings = json_encode($s);
         $user->save();
 
