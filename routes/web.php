@@ -76,3 +76,9 @@ Route::middleware('auth')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/search', [App\Http\Controllers\SearchController::class, 'index'])->name('search');
 });
+
+Route::middleware('auth')->group(function () {
+    Route::post('/settings/avatar', [App\Http\Controllers\AvatarController::class, 'store'])
+        ->middleware('throttle:10,1')->name('settings.avatar');
+    Route::delete('/settings/avatar', [App\Http\Controllers\AvatarController::class, 'destroy'])->name('settings.avatar.delete');
+});

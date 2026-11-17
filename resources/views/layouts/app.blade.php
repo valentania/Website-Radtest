@@ -340,7 +340,7 @@
                     </svg>
                 </span>
                 <div class="profile">
-                    <div class="avatar">{{ strtoupper(mb_substr(auth()->user()->name ?? 'U', 0, 1)) }}</div>
+                    @if (auth()->user()->avatar_path)<img src="{{ asset('storage/' . auth()->user()->avatar_path) }}" alt="" style="width:34px; height:34px; border-radius:50%; object-fit:cover;">@else<div class="avatar">{{ strtoupper(mb_substr(auth()->user()->name ?? 'U', 0, 1)) }}</div>@endif
                     <a href="{{ route('settings') }}" title="Settings" style="display:flex; align-items:center; gap:10px; color:inherit; text-decoration:none;"><span>{{ auth()->user()->name ?? '' }}</span></a>
                     <form method="POST" action="{{ route('logout') }}" style="margin:0;">
                         @csrf

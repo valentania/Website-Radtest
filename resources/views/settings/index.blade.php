@@ -46,7 +46,7 @@
                     <h2>Profile</h2>
                     <p class="sub">Manage your account information</p>
 
-                    <div class="avatar-big">{{ strtoupper(mb_substr($user->name, 0, 1)) }}</div>
+                    @include('partials.avatar-field')
 
                     <label>
                         Full Name
@@ -167,4 +167,5 @@
             <button type="submit" class="btn">Save Changes</button>
         </div>
     </form>
+@include('partials.avatar-forms')
 @endsection
