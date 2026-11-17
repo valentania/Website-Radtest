@@ -93,6 +93,8 @@ class RunStressTestJob implements ShouldQueue
                 'process_id' => null,
                 'updated_at' => now(),
             ]);
+
+            \App\Services\AppNotifier::push(StressTest::find($this->testId), 'completed', number_format($stats['total_requests']) . ' request');
         } catch (Throwable $e) {
             $this->markFailed($e);
         }
@@ -110,13 +112,17 @@ class RunStressTestJob implements ShouldQueue
 
     private function markFailed(Throwable $e): void
     {
-        StressTest::whereKey($this->testId)->where('status', 'running')->update([
+        $changed = StressTest::whereKey($this->testId)->where('status', 'running')->update([
             'status' => 'failed',
             'error_message' => Str::limit($e->getMessage(), 1000),
             'completed_at' => now(),
             'process_id' => null,
             'updated_at' => now(),
         ]);
+
+        if ($changed) {
+            \App\Services\AppNotifier::push(StressTest::find($this->testId), 'failed', Str::limit($e->getMessage(), 120));
+        }
     }
 
     private function saveStopped(JmeterService $svc, string $jtl): void

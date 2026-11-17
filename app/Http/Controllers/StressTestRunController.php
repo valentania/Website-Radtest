@@ -49,6 +49,7 @@ class StressTestRunController extends Controller
         }
 
         RunStressTestJob::dispatch($stressTest->id);
+        \App\Services\AppNotifier::push($stressTest, 'started');
 
         return redirect()
             ->route('stress-tests.show', $stressTest)
@@ -66,6 +67,10 @@ class StressTestRunController extends Controller
                 'completed_at' => now(),
                 'updated_at' => now(),
             ]);
+
+        if ($stopped) {
+            \App\Services\AppNotifier::push($stressTest, 'stopped');
+        }
 
         return redirect()
             ->route('stress-tests.show', $stressTest)
