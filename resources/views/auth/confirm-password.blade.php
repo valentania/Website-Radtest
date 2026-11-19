@@ -5,7 +5,7 @@
 @section('content')
     <h1>Confirm Password</h1>
     <p style="text-align:center; color:var(--text-muted); font-size:13px; margin:-10px 0 22px;">
-        Ini area aman. Masukkan password untuk melanjutkan.
+        This is a secure area. Enter your password to continue.
     </p>
 
     <form method="POST" action="{{ route('password.confirm') }}">

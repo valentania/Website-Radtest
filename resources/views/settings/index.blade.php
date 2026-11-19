@@ -88,7 +88,7 @@
                 {{-- Notifications --}}
                 <section class="card st-card" id="notification">
                     <h2>Notifications</h2>
-                    <p class="sub">Choose which notifications you want to receive. Preferensi disimpan, pengiriman notifikasi belum tersedia.</p>
+                    <p class="sub">Choose which notifications you want to receive. Preferences are saved; notification delivery is not available yet.</p>
 
                     @php
                         $items = [

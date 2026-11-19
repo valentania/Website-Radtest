@@ -5,7 +5,7 @@
 @section('content')
     <h1>Verify Your Email</h1>
     <p style="text-align:center; color:var(--text-muted); font-size:13px; margin:-10px 0 22px;">
-        Kami sudah mengirim link verifikasi ke emailmu. Belum menerima? Kirim ulang di bawah.
+        We have sent a verification link to your email. Did not receive it? Resend below.
     </p>
 
     @if (session('status') == 'verification-link-sent')

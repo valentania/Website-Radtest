@@ -42,7 +42,7 @@
                 </div>
             </a>
         @empty
-            <div class="em">Belum ada notifikasi.</div>
+            <div class="em">No notifications yet.</div>
         @endforelse
     </div>
 </details>

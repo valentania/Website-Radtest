@@ -14,7 +14,7 @@
 
     <section class="card" style="margin-top:24px;">
         @if ($q === '')
-            <div class="empty">Belum ada kata kunci.</div>
+            <div class="empty">No search keyword yet.</div>
         @elseif ($results->isEmpty())
             <div class="empty">Tidak ada test yang cocok.</div>
         @else

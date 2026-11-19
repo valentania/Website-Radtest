@@ -28,7 +28,7 @@
             <a href="{{ route('reports') }}" style="color:var(--primary); text-decoration:none; font-size:13px;">View All</a>
         </div>
         @if ($recentReports->isEmpty())
-            <div class="chart-empty" style="margin-top:14px; height:140px;">Belum ada test yang selesai atau dihentikan.</div>
+            <div class="chart-empty" style="margin-top:14px; height:140px;">No tests completed or stopped yet.</div>
         @else
             <div class="table-wrap">
                 <table class="table">
@@ -53,7 +53,7 @@
         <h2 class="card-title">Live Activity</h2>
         <p class="card-sub">Aktivitas terbaru dari test-mu</p>
         @if ($activity->isEmpty())
-            <div class="chart-empty" style="height:140px;">Belum ada aktivitas.</div>
+            <div class="chart-empty" style="height:140px;">No activity yet.</div>
         @else
             @foreach ($activity as $a)
                 <a href="{{ route('stress-tests.show', $a['test']) }}" style="display:flex; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); text-decoration:none; color:var(--text);">

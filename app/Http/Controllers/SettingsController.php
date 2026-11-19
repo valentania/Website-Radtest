@@ -61,6 +61,6 @@ class SettingsController extends Controller
         $user->settings = json_encode($s);
         $user->save();
 
-        return redirect()->route('settings')->with('success', 'Pengaturan berhasil disimpan.');
+        return redirect()->route('settings')->with('success', 'Settings saved successfully.');
     }
 }

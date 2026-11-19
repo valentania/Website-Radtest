@@ -26,7 +26,7 @@
             <p class="sub">Enter your current password and choose a new password</p>
 
             @if (session('status') === 'password-updated')
-                <div class="okbox">Password berhasil diperbarui.</div>
+                <div class="okbox">Password updated successfully.</div>
             @endif
 
             <form method="POST" action="{{ route('password.update') }}">
@@ -50,7 +50,7 @@
                     Confirm New Password
                     <input type="password" id="pw-confirm" name="password_confirmation" placeholder="Re-enter your new password" autocomplete="new-password" required>
                     <div class="hint" id="pw-match" style="display:none; color:#15803D;">&#10003; Password match</div>
-                    <div class="error" id="pw-nomatch" style="display:none;">Password tidak sama</div>
+                    <div class="error" id="pw-nomatch" style="display:none;">Passwords do not match</div>
                 </label>
 
                 <div class="pw-actions">

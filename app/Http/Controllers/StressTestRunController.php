@@ -45,7 +45,7 @@ class StressTestRunController extends Controller
             ]);
 
         if (! $claimed) {
-            return back()->with('error', 'Test ini tidak bisa dijalankan dari status saat ini.');
+            return back()->with('error', 'This test cannot be run from its current status.');
         }
 
         RunStressTestJob::dispatch($stressTest->id);
@@ -53,7 +53,7 @@ class StressTestRunController extends Controller
 
         return redirect()
             ->route('stress-tests.show', $stressTest)
-            ->with('success', 'Test dimulai. Pastikan queue worker sedang berjalan.');
+            ->with('success', 'Test started. Make sure the queue worker is running.');
     }
 
     public function stop(StressTest $stressTest)
@@ -76,7 +76,7 @@ class StressTestRunController extends Controller
             ->route('stress-tests.show', $stressTest)
             ->with(
                 $stopped ? 'success' : 'error',
-                $stopped ? 'Test dihentikan.' : 'Test ini tidak sedang berjalan.'
+                $stopped ? 'Test stopped.' : 'This test is not running.'
             );
     }
 }

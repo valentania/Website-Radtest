@@ -17,7 +17,7 @@
     <div class="head-row">
         <div>
             <h1 class="page-title">Test History</h1>
-            <p class="page-subtitle">Daftar semua pengujian yang pernah dibuat.</p>
+            <p class="page-subtitle">List of all tests you have created.</p>
         </div>
         <a class="btn" href="{{ route('stress-tests.create') }}">+ New Stress Test</a>
     </div>
@@ -38,7 +38,7 @@
                     <p style="margin:0 0 14px;">Tidak ada test dengan status {{ $status }}.</p>
                     <a class="btn btn-secondary" href="{{ route('history') }}">Lihat semua</a>
                 @else
-                    <p style="margin:0 0 14px;">Belum ada stress test. Buat konfigurasi pertamamu.</p>
+                    <p style="margin:0 0 14px;">No stress tests yet. Create your first configuration.</p>
                     <a class="btn" href="{{ route('stress-tests.create') }}">+ New Stress Test</a>
                 @endif
             </div>

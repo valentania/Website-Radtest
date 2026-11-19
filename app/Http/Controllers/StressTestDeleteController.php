@@ -21,7 +21,7 @@ class StressTestDeleteController extends Controller
         if (! $deleted) {
             return redirect()
                 ->route('stress-tests.show', $stressTest)
-                ->with('error', 'Test yang sedang berjalan tidak bisa dihapus. Hentikan dulu dengan Stop Test.');
+                ->with('error', 'A running test cannot be deleted. Stop it first with Stop Test.');
         }
 
         // Folder hasil, path dibentuk dari ID angka saja
@@ -29,6 +29,6 @@ class StressTestDeleteController extends Controller
 
         return redirect()
             ->route('history')
-            ->with('success', 'Test "' . $stressTest->name . '" berhasil dihapus.');
+            ->with('success', 'Test "' . $stressTest->name . '" deleted successfully.');
     }
 }

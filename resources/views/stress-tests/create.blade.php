@@ -71,7 +71,7 @@
                         <label>
                             Target URL <span class="req">*</span>
                             <input type="url" id="f-url" name="target_url" value="{{ old('target_url', 'http://127.0.0.1:8000') }}" placeholder="https://example.com">
-                            <div class="hint">Gunakan hanya website milikmu atau yang sudah mendapat izin pengujian.</div>
+                            <div class="hint">Only use websites you own or have permission to test.</div>
                             @error('target_url') <div class="error">{{ $message }}</div> @enderror
                         </label>
                     </div>
@@ -243,7 +243,7 @@
             const x = document.createElement('button');
             x.type = 'button';
             x.className = 'x-btn';
-            x.title = 'Hapus parameter';
+            x.title = 'Remove parameter';
             x.textContent = '\u00d7';
             x.addEventListener('click', () => { row.remove(); update(); });
 

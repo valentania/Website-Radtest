@@ -48,7 +48,7 @@ class GeneralSettingsController extends Controller
         $user->settings = json_encode($s);
         $user->save();
 
-        return redirect()->route('settings.general')->with('success', 'Pengaturan general disimpan.');
+        return redirect()->route('settings.general')->with('success', 'General settings saved.');
     }
 
     public function testConnection()
@@ -56,7 +56,7 @@ class GeneralSettingsController extends Controller
         $path = config('jmeter.path');
 
         if (! is_executable($path)) {
-            return back()->with('engine', ['ok' => false, 'message' => 'JMeter tidak ditemukan atau tidak bisa dijalankan.']);
+            return back()->with('engine', ['ok' => false, 'message' => 'JMeter was not found or cannot be executed.']);
         }
 
         try {
@@ -71,7 +71,7 @@ class GeneralSettingsController extends Controller
         }
 
         if (! $result->successful() || ! $version) {
-            return back()->with('engine', ['ok' => false, 'message' => 'JMeter ada, tapi versinya tidak terbaca. Cek instalasi Java.']);
+            return back()->with('engine', ['ok' => false, 'message' => 'JMeter exists, but its version could not be read. Check the Java installation.']);
         }
 
         return back()->with('engine', ['ok' => true, 'version' => $version]);

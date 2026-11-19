@@ -29,7 +29,7 @@
         @media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
     </style>
 
-    <a class="back" href="{{ route('history') }}">&larr; Kembali ke History</a>
+    <a class="back" href="{{ route('history') }}">&larr; Back to History</a>
 
     <div class="head-row" style="margin-top:10px;">
         <div>
@@ -47,14 +47,14 @@
                     <button type="submit" class="btn btn-danger">Stop Test</button>
                 </form>
             @else
-                <form method="POST" action="{{ route('stress-tests.run', $test) }}" @if (\App\Http\Controllers\GeneralSettingsController::confirmRun(auth()->user())) data-confirm="Test akan dijalankan ke target yang tertera. Pastikan kamu memiliki izin untuk menguji target ini." data-confirm-title="Jalankan test?" data-confirm-ok="Run Test" @endif>
+                <form method="POST" action="{{ route('stress-tests.run', $test) }}" @if (\App\Http\Controllers\GeneralSettingsController::confirmRun(auth()->user())) data-confirm="The test will run against the target shown. Make sure you have permission to test this target." data-confirm-title="Run test?" data-confirm-ok="Run Test" @endif>
                     @csrf
                     <button type="submit" class="btn">{{ $test->status === 'pending' ? 'Run Test' : 'Run Again' }}</button>
                 </form>
             @endif
 
             @if ($test->status !== 'running')
-                <form method="POST" action="{{ route('stress-tests.destroy', $test) }}" data-confirm="Test beserta file hasilnya akan dihapus permanen dan tidak bisa dikembalikan." data-confirm-title="Hapus test?" data-confirm-ok="Hapus">
+                <form method="POST" action="{{ route('stress-tests.destroy', $test) }}" data-confirm="The test and its result files will be permanently deleted and cannot be restored." data-confirm-title="Delete test?" data-confirm-ok="Delete">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-secondary" style="color:var(--error);">Delete</button>
@@ -69,13 +69,13 @@
 
     @switch($test->status)
         @case('pending')
-            <div class="status-note note-pending">Test ini baru berupa konfigurasi dan <strong>belum dijalankan</strong>. Klik Run Test untuk memulai.</div>
+            <div class="status-note note-pending">This test is only a configuration and <strong>has not been run yet</strong>. Click Run Test to start.</div>
             @break
         @case('running')
             <div class="status-note note-running">
                 <strong>Test sedang berjalan.</strong>
                 Dimulai {{ $test->started_at ? $test->started_at->format('H:i:s') : '-' }}.
-                Halaman ini diperbarui otomatis setiap 3 detik. Jika tidak ada perubahan lama, pastikan queue worker menyala.
+                This page refreshes every 3 seconds. If nothing changes for a long time, make sure the queue worker is running.
             </div>
             @break
         @case('completed')
@@ -88,7 +88,7 @@
             </div>
             @break
         @case('stopped')
-            <div class="status-note note-stopped">Test dihentikan sebelum selesai.{{ $test->total_requests !== null ? ' Hasil di bawah hanya mencakup request sampai test dihentikan.' : '' }}</div>
+            <div class="status-note note-stopped">Test was stopped before finishing.{{ $test->total_requests !== null ? ' Results below only include requests up to the stop.' : '' }}</div>
             @break
     @endswitch
 

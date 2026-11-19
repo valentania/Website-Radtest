@@ -69,7 +69,7 @@
 
         <div class="card">
             <h2 class="card-title">Test Status</h2>
-            <p class="card-sub">Jumlah test per status</p>
+            <p class="card-sub">Number of tests per status</p>
 
             @if ($donut)
                 <div class="donut-wrap">
@@ -86,7 +86,7 @@
                     </ul>
                 </div>
             @else
-                <div class="chart-empty">Belum ada data test.</div>
+                <div class="chart-empty">No test data yet.</div>
             @endif
         </div>
     </section>
@@ -113,7 +113,7 @@
                     @if ($insight['peak'])
                         <a href="{{ route('stress-tests.show', $insight['peak']['test']) }}">{{ $insight['peak']['test']->name }}</a>
                     @else
-                        Belum ada hasil
+                        No results yet
                     @endif
                 </div>
             </div>
@@ -125,7 +125,7 @@
                     @if ($insight['slowest'])
                         <a href="{{ route('stress-tests.show', $insight['slowest']['test']) }}">{{ $insight['slowest']['test']->name }}</a>
                     @else
-                        Belum ada hasil
+                        No results yet
                     @endif
                 </div>
             </div>
@@ -133,7 +133,7 @@
             <div class="insight">
                 <div class="l">Average Throughput</div>
                 <div class="v">{{ $insight['avg_throughput'] ? number_format($insight['avg_throughput']['value'], 2) . ' req/s' : '-' }}</div>
-                <div class="s">{{ $insight['avg_throughput'] ? 'Dari ' . $insight['avg_throughput']['count'] . ' test' : 'Belum ada hasil' }}</div>
+                <div class="s">{{ $insight['avg_throughput'] ? 'From ' . $insight['avg_throughput']['count'] . ' tests' : 'No results yet' }}</div>
             </div>
 
             <div class="insight">
@@ -143,7 +143,7 @@
                     @if ($insight['max_users'])
                         <a href="{{ route('stress-tests.show', $insight['max_users']['test']) }}">{{ $insight['max_users']['test']->name }}</a>
                     @else
-                        Belum ada hasil
+                        No results yet
                     @endif
                 </div>
             </div>
@@ -158,7 +158,7 @@
 
         @if ($recentTests->isEmpty())
             <div class="empty">
-                <p style="margin:0 0 14px;">Belum ada stress test. Buat konfigurasi pertamamu.</p>
+                <p style="margin:0 0 14px;">No stress tests yet. Create your first configuration.</p>
                 <a class="btn" href="{{ route('stress-tests.create') }}">+ New Stress Test</a>
             </div>
         @else

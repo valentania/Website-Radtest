@@ -17,7 +17,7 @@ class JmeterService
         $parts = parse_url($test->target_url);
 
         if (! $parts || empty($parts['host']) || empty($parts['scheme'])) {
-            throw new InvalidArgumentException('Target URL tidak valid.');
+            throw new InvalidArgumentException('Invalid target URL.');
         }
 
         if (! in_array(strtolower($parts['scheme']), ['http', 'https'], true)) {
@@ -26,7 +26,7 @@ class JmeterService
 
         if (! in_array(strtolower($parts['host']), config('jmeter.allowed_hosts'), true)) {
             throw new InvalidArgumentException(
-                'Target belum diizinkan. Untuk saat ini hanya: ' . implode(', ', config('jmeter.allowed_hosts')) . '.'
+                'Target not allowed. For now only: ' . implode(', ', config('jmeter.allowed_hosts')) . '.'
             );
         }
 
@@ -39,7 +39,7 @@ class JmeterService
         }
 
         if (! is_executable(config('jmeter.path'))) {
-            throw new RuntimeException('JMeter tidak ditemukan di ' . config('jmeter.path'));
+            throw new RuntimeException('JMeter not found at ' . config('jmeter.path'));
         }
     }
 
@@ -226,7 +226,7 @@ XML;
     public function parseJtl(string $jtlPath): array
     {
         if (! is_file($jtlPath)) {
-            throw new RuntimeException('File hasil tidak ditemukan: ' . $jtlPath);
+            throw new RuntimeException('Result file not found: ' . $jtlPath);
         }
 
         $fh = fopen($jtlPath, 'r');
@@ -241,7 +241,7 @@ XML;
         foreach (['timeStamp', 'elapsed', 'success'] as $needed) {
             if (! isset($col[$needed])) {
                 fclose($fh);
-                throw new RuntimeException("Kolom {$needed} tidak ada di file hasil.");
+                throw new RuntimeException("Column {$needed} is missing from the result file.");
             }
         }
 

@@ -55,7 +55,7 @@
             @include('settings._nav', ['active' => 'notification'])
 
             <div class="nt-col">
-                <div class="note">Preferensi disimpan per akun. Pengiriman notifikasi in-app dan email belum tersedia di versi ini.</div>
+                <div class="note">Preferences are saved per account. In-app and email notification delivery is not available in this version.</div>
 
                 @foreach ($groups as [$title, $sub, $items])
                     <section class="card nt-card">

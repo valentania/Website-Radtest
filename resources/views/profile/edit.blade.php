@@ -14,7 +14,7 @@
         .warn { background: #FEF3C7; color: #92400E; border-radius: 10px; padding: 12px 14px; font-size: 13px; margin-bottom: 16px; }
     </style>
 
-    <a href="{{ route('settings') }}" style="font-size:13px; color:var(--text-muted); text-decoration:none;">&larr; Kembali ke Settings</a>
+    <a href="{{ route('settings') }}" style="font-size:13px; color:var(--text-muted); text-decoration:none;">&larr; Back to Settings</a>
     <h1 class="page-title">Profile</h1>
     <p class="page-subtitle">Kelola informasi akun dan keamanan.</p>
 
@@ -50,7 +50,7 @@
         {{-- Ganti password --}}
         <section class="card pf-card" id="password">
             <h2>Change Password</h2>
-            <p class="sub">Gunakan password panjang (minimal 12 karakter) dan unik.</p>
+            <p class="sub">Use a long, unique password (at least 12 characters).</p>
 
             <form method="POST" action="{{ route('password.update') }}">
                 @csrf
@@ -86,9 +86,9 @@
             <h2 style="color:var(--error);">Delete Account</h2>
             <p class="sub">Akun dan <strong>semua test beserta hasilnya</strong> akan dihapus permanen.</p>
 
-            <div class="warn">Tindakan ini tidak bisa dibatalkan. Masukkan password untuk melanjutkan.</div>
+            <div class="warn">This action cannot be undone. Enter your password to continue.</div>
 
-            <form method="POST" action="{{ route('profile.destroy') }}" data-confirm="Akun dan semua test beserta hasilnya akan dihapus permanen." data-confirm-title="Hapus akun?" data-confirm-ok="Hapus Akun">
+            <form method="POST" action="{{ route('profile.destroy') }}" data-confirm="Your account and all tests with their results will be permanently deleted." data-confirm-title="Delete account?" data-confirm-ok="Delete Account">
                 @csrf
                 @method('DELETE')
 

@@ -230,6 +230,6 @@ class StressTestController extends Controller
 
         return redirect()
             ->route('stress-tests.show', $test)
-            ->with('success', 'Konfigurasi stress test berhasil disimpan.');
+            ->with('success', 'Stress test configuration saved successfully.');
     }
 }

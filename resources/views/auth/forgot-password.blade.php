@@ -5,7 +5,7 @@
 @section('content')
     <h1>Forgot Password</h1>
     <p style="text-align:center; color:var(--text-muted); font-size:13px; margin:-10px 0 22px;">
-        Masukkan email akunmu. Kami akan mengirim link untuk membuat password baru.
+        Enter your account email. We will send a link to create a new password.
     </p>
 
     @if (session('status'))

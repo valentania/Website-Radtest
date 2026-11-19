@@ -42,6 +42,6 @@ class NotificationSettingsController extends Controller
         $user->settings = json_encode($s);
         $user->save();
 
-        return redirect()->route('settings.notifications')->with('success', 'Pengaturan notifikasi disimpan.');
+        return redirect()->route('settings.notifications')->with('success', 'Notification settings saved.');
     }
 }

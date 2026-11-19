@@ -45,9 +45,9 @@
     </div>
 
     @if (! $chosen)
-        <div class="chart-empty">Belum ada test selesai pada periode ini.</div>
+        <div class="chart-empty">No completed tests in this period.</div>
     @elseif (empty($series))
-        <div class="chart-empty">File hasil untuk test "{{ $chosen->name }}" tidak ditemukan.</div>
+        <div class="chart-empty">Result file for test "{{ $chosen->name }}" was not found.</div>
     @else
         <form method="GET" action="{{ route('dashboard') }}#chart" class="pick" style="margin:0 0 10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <input type="hidden" name="range" value="{{ $range }}">

@@ -122,7 +122,7 @@
                     @elseif ($engine)
                         <span class="pill pill-bad">Failed</span>
                     @elseif ($exists)
-                        <span class="pill pill-warn">Belum diuji</span>
+                        <span class="pill pill-warn">Not tested yet</span>
                     @else
                         <span class="pill pill-bad">Not found</span>
                     @endif

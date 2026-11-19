@@ -11,7 +11,7 @@
     </style>
 
     <h1 class="page-title">Test Report</h1>
-    <p class="page-subtitle">Ringkasan hasil pengujian yang sudah selesai atau dihentikan.</p>
+    <p class="page-subtitle">Summary of tests that have completed or been stopped.</p>
 
     <div class="sum-grid">
         <div class="card"><div class="stat-label">Reported Tests</div><div class="stat-number">{{ $summary['count'] }}</div></div>
@@ -22,7 +22,7 @@
     <section class="card">
         @if ($tests->isEmpty())
             <div class="empty">
-                <p style="margin:0 0 14px;">Belum ada test yang selesai. Jalankan test dulu untuk melihat laporannya.</p>
+                <p style="margin:0 0 14px;">No completed tests yet. Run a test to see its report.</p>
                 <a class="btn" href="{{ route('history') }}">Buka History</a>
             </div>
         @else
