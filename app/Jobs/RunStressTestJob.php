@@ -3,7 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\StressTest;
-use App\Services\JmeterService;
+use App\Services\LoadEngineService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Process\InvokedProcess;
@@ -23,7 +23,7 @@ class RunStressTestJob implements ShouldQueue
     {
     }
 
-    public function handle(JmeterService $svc): void
+    public function handle(LoadEngineService $svc): void
     {
         $test = StressTest::find($this->testId);
 
@@ -123,7 +123,7 @@ class RunStressTestJob implements ShouldQueue
         }
     }
 
-    private function saveStopped(JmeterService $svc, string $jtl): void
+    private function saveStopped(LoadEngineService $svc, string $jtl): void
     {
         $data = ['process_id' => null, 'updated_at' => now()];
 

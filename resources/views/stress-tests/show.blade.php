@@ -79,7 +79,7 @@
             </div>
             @break
         @case('completed')
-            <div class="status-note note-completed">Test selesai{{ $test->completed_at ? ' pada ' . $test->completed_at->format('d M Y, H:i:s') : '' }}.</div>
+            <div class="status-note note-completed">Test completed{{ $test->completed_at ? ' on ' . $test->completed_at->format('d M Y, H:i:s') : '' }}.</div>
             @break
         @case('failed')
             <div class="status-note note-failed">
@@ -116,7 +116,7 @@
             <div style="height:260px;"><canvas id="chart-tp"></canvas></div>
         </div>
     </section>
-    <p class="muted" style="margin-top:10px;">Setiap titik adalah rata-rata {{ $series['bucket'] }} detik, dihitung dari file hasil JMeter (result.jtl).</p>
+    <p class="muted" style="margin-top:10px;">Each point is the average of {{ $series['bucket'] }} seconds, calculated from the engine result file (result.jtl).</p>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script>

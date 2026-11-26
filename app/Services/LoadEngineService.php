@@ -74,4 +74,72 @@ class LoadEngineService
 
         return $cmd;
     }
+
+        public function parseJtl(string $jtlPath): array
+    {
+        if (! is_file($jtlPath)) {
+            throw new RuntimeException('Result file not found: ' . $jtlPath);
+        }
+
+        $fh = fopen($jtlPath, 'r');
+        $header = fgetcsv($fh, 0, ',', '"', '\\');
+
+        if (! $header) {
+            fclose($fh);
+            throw new RuntimeException('Result file is empty.');
+        }
+
+        $col = array_flip($header);
+        foreach (['timeStamp', 'elapsed', 'success'] as $needed) {
+            if (! isset($col[$needed])) {
+                fclose($fh);
+                throw new RuntimeException("Column {$needed} is missing from the result file.");
+            }
+        }
+
+        $total = 0;
+        $ok = 0;
+        $sumElapsed = 0;
+        $maxElapsed = 0;
+        $minTs = null;
+        $maxEnd = null;
+
+        while (($row = fgetcsv($fh, 0, ',', '"', '\\')) !== false) {
+            if (count($row) < count($header)) {
+                continue;
+            }
+
+            $elapsed = (int) $row[$col['elapsed']];
+            $ts = (int) $row[$col['timeStamp']];
+
+            $total++;
+            $sumElapsed += $elapsed;
+            $maxElapsed = max($maxElapsed, $elapsed);
+            if (strtolower($row[$col['success']]) === 'true') {
+                $ok++;
+            }
+
+            $minTs = $minTs === null ? $ts : min($minTs, $ts);
+            $maxEnd = $maxEnd === null ? $ts + $elapsed : max($maxEnd, $ts + $elapsed);
+        }
+
+        fclose($fh);
+
+        if ($total === 0) {
+            throw new RuntimeException('No requests were recorded in the result file.');
+        }
+
+        $seconds = max(($maxEnd - $minTs) / 1000, 0.001);
+        $failed = $total - $ok;
+
+        return [
+            'total_requests' => $total,
+            'successful_requests' => $ok,
+            'failed_requests' => $failed,
+            'avg_response_time_ms' => round($sumElapsed / $total, 2),
+            'max_response_time_ms' => $maxElapsed,
+            'throughput' => round($total / $seconds, 2),
+            'error_rate' => round(($failed / $total) * 100, 2),
+        ];
+    }
 }
