@@ -1,0 +1,226 @@
+package main
+
+import (
+	"context"
+	"encoding/csv"
+	"flag"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptrace"
+	"net/url"
+	"os"
+	"os/signal"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"syscall"
+	"time"
+)
+
+type multi []string
+
+func (m *multi) String() string     { return strings.Join(*m, ",") }
+func (m *multi) Set(v string) error { *m = append(*m, v); return nil }
+
+type row struct {
+	ts, elapsed, latency, bytes, sent int64
+	code, msg, thread, failure        string
+	ok                                bool
+}
+
+func fatal(msg string) {
+	fmt.Fprintln(os.Stderr, "error:", msg)
+	os.Exit(2)
+}
+
+func clean(s string) string {
+	s = strings.ReplaceAll(s, "\n", " ")
+	return strings.ReplaceAll(s, "\r", " ")
+}
+
+func main() {
+	target := flag.String("url", "", "target URL (http/https)")
+	method := flag.String("method", "GET", "GET or POST")
+	users := flag.Int("users", 1, "virtual users")
+	ramp := flag.Int("ramp", 0, "ramp-up seconds")
+	dur := flag.Int("duration", 10, "duration seconds")
+	rate := flag.Int("rate", 0, "max requests per second (0 = unlimited)")
+	body := flag.String("body", "", "request body (POST only)")
+	ctype := flag.String("content-type", "application/json", "content type for body")
+	out := flag.String("out", "result.csv", "output CSV path")
+	timeout := flag.Int("timeout", 30, "request timeout seconds")
+	var params multi
+	flag.Var(&params, "param", "query parameter name=value (repeatable)")
+	flag.Parse()
+
+	u, err := url.Parse(*target)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		fatal("invalid url")
+	}
+	*method = strings.ToUpper(*method)
+	if *method != "GET" && *method != "POST" {
+		fatal("method must be GET or POST")
+	}
+	if *users < 1 || *users > 10000 || *dur < 1 || *ramp < 0 || *rate < 0 || *timeout < 1 {
+		fatal("invalid numeric option")
+	}
+
+	q := u.Query()
+	for _, p := range params {
+		kv := strings.SplitN(p, "=", 2)
+		if kv[0] == "" {
+			continue
+		}
+		val := ""
+		if len(kv) == 2 {
+			val = kv[1]
+		}
+		q.Add(kv[0], val)
+	}
+	u.RawQuery = q.Encode()
+	finalURL := u.String()
+
+	ctx, cancel := context.WithTimeout(context.Background(), time.Duration(*dur)*time.Second)
+	defer cancel()
+	sig := make(chan os.Signal, 1)
+	signal.Notify(sig, syscall.SIGINT, syscall.SIGTERM)
+	go func() { <-sig; cancel() }()
+
+	tr := &http.Transport{
+		MaxIdleConns:        *users,
+		MaxIdleConnsPerHost: *users,
+		IdleConnTimeout:     30 * time.Second,
+	}
+	client := &http.Client{Transport: tr, Timeout: time.Duration(*timeout) * time.Second}
+
+	f, err := os.Create(*out)
+	if err != nil {
+		fatal("cannot create output file")
+	}
+	rows := make(chan row, 4096)
+	var active int64
+	start := time.Now()
+
+	done := make(chan struct{})
+	go func() {
+		w := csv.NewWriter(f)
+		w.Write([]string{"timeStamp", "elapsed", "label", "responseCode", "responseMessage", "threadName",
+			"dataType", "success", "failureMessage", "bytes", "sentBytes", "grpThreads", "allThreads",
+			"URL", "Latency", "IdleTime", "Connect"})
+		var total, failed int64
+		tick := time.NewTicker(time.Second)
+		defer tick.Stop()
+		for {
+			select {
+			case r, ok := <-rows:
+				if !ok {
+					w.Flush()
+					f.Close()
+					close(done)
+					return
+				}
+				total++
+				if !r.ok {
+					failed++
+				}
+				a := strconv.FormatInt(atomic.LoadInt64(&active), 10)
+				w.Write([]string{
+					strconv.FormatInt(r.ts, 10), strconv.FormatInt(r.elapsed, 10), "HTTP Request",
+					r.code, r.msg, r.thread, "text", strconv.FormatBool(r.ok), r.failure,
+					strconv.FormatInt(r.bytes, 10), strconv.FormatInt(r.sent, 10), a, a,
+					finalURL, strconv.FormatInt(r.latency, 10), "0", "0",
+				})
+			case <-tick.C:
+				w.Flush()
+				fmt.Printf("progress elapsed=%d total=%d failed=%d active=%d\n",
+					int(time.Since(start).Seconds()), total, failed, atomic.LoadInt64(&active))
+			}
+		}
+	}()
+
+	var tokens <-chan time.Time
+	if *rate > 0 {
+		t := time.NewTicker(time.Second / time.Duration(*rate))
+		defer t.Stop()
+		tokens = t.C
+	}
+
+	var wg sync.WaitGroup
+	for i := 0; i < *users; i++ {
+		wg.Add(1)
+		delay := time.Duration(float64(*ramp) * float64(i) / float64(*users) * float64(time.Second))
+		go func(id int) {
+			defer wg.Done()
+			select {
+			case <-time.After(delay):
+			case <-ctx.Done():
+				return
+			}
+			atomic.AddInt64(&active, 1)
+			defer atomic.AddInt64(&active, -1)
+			thread := "Thread Group 1-" + strconv.Itoa(id+1)
+			for ctx.Err() == nil {
+				if tokens != nil {
+					select {
+					case <-tokens:
+					case <-ctx.Done():
+						return
+					}
+				}
+				doOne(ctx, client, *method, finalURL, *body, *ctype, thread, rows)
+			}
+		}(i)
+	}
+
+	wg.Wait()
+	close(rows)
+	<-done
+	fmt.Println("finished")
+}
+
+func doOne(ctx context.Context, client *http.Client, method, target, body, ctype, thread string, rows chan<- row) {
+	var rd io.Reader
+	if method == "POST" && body != "" {
+		rd = strings.NewReader(body)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, target, rd)
+	if err != nil {
+		return
+	}
+	if rd != nil {
+		req.Header.Set("Content-Type", ctype)
+	}
+	var first atomic.Int64
+	trace := &httptrace.ClientTrace{GotFirstResponseByte: func() { first.Store(time.Now().UnixNano()) }}
+	req = req.WithContext(httptrace.WithClientTrace(req.Context(), trace))
+
+	begin := time.Now()
+	r := row{ts: begin.UnixMilli(), thread: thread, sent: int64(len(body))}
+	resp, err := client.Do(req)
+	if err != nil {
+		if ctx.Err() != nil {
+			return
+		}
+		r.code, r.msg, r.failure, r.ok = "Error", clean(err.Error()), clean(err.Error()), false
+	} else {
+		n, _ := io.Copy(io.Discard, resp.Body)
+		resp.Body.Close()
+		if ctx.Err() != nil {
+			return
+		}
+		r.bytes = n
+		r.code = strconv.Itoa(resp.StatusCode)
+		r.msg = clean(http.StatusText(resp.StatusCode))
+		r.ok = resp.StatusCode < 400
+		if !r.ok {
+			r.failure = "HTTP " + r.code
+		}
+	}
+	r.elapsed = time.Since(begin).Milliseconds()
+	if f := first.Load(); f != 0 {
+		r.latency = (f - begin.UnixNano()) / int64(time.Millisecond)
+	}
+	rows <- r
+}

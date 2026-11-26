@@ -32,29 +32,27 @@ class RunStressTestJob implements ShouldQueue
             return;
         }
 
-        try {
-            $jmx = $svc->buildJmx($test);
-            $dir = $svc->workDir($test);
+                try {
+            $engine = app(\App\Services\LoadEngineService::class);
+            $engine->validate($test);
+
+            $dir = $engine->workDir($test);
             $jtl = $dir . '/result.jtl';
-            $log = $dir . '/jmeter.log';
+            $jmx = $jtl;
+            $log = $dir . '/engine.log';
             @unlink($jtl);
 
             $test->update([
                 'started_at' => now(),
-                'jmx_path' => $jmx,
+                'jmx_path' => null,
                 'jtl_path' => $jtl,
             ]);
 
-            $limit = $test->duration_seconds + $test->ramp_up_seconds + config('jmeter.timeout_grace_seconds');
+            $limit = $test->duration_seconds + $test->ramp_up_seconds + config('engine.timeout_grace_seconds');
             $deadline = time() + $limit;
 
-            // Array argumen: tanpa shell, aman dari command injection
-            $proc = Process::timeout($limit + 30)->start([
-                config('jmeter.path'), '-n', '-f',
-                '-t', $jmx,
-                '-l', $jtl,
-                '-j', $log,
-            ]);
+            $proc = Process::timeout($limit + 30)->start($engine->command($test, $jtl));
+            
 
             $test->update(['process_id' => $proc->id()]);
 

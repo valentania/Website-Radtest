@@ -4,13 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Jobs\RunStressTestJob;
 use App\Models\StressTest;
-use App\Services\JmeterService;
+use App\Services\LoadEngineService;
 use InvalidArgumentException;
 use RuntimeException;
 
 class StressTestRunController extends Controller
 {
-    public function run(StressTest $stressTest, JmeterService $svc)
+    public function run(StressTest $stressTest, LoadEngineService $svc)
     {
         abort_unless($stressTest->user_id === auth()->id(), 404);
 
