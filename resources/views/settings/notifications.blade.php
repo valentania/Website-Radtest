@@ -34,7 +34,7 @@
                 'email' => ['Email Notifications', 'Receive notifications via email'],
             ]],
             ['System Notifications', 'Stay informed about important RADTEST system events', [
-                'jmeter' => ['JMeter Engine Status', 'Notify me when the Apache JMeter engine becomes unavailable'],
+                'jmeter' => ['Load Engine Status', 'Notify me when the load engine becomes unavailable'],
                 'system' => ['System Alerts', 'Receive important alerts related to RADTEST'],
                 'report' => ['Report Ready', 'Notify me when a generated test report is ready'],
             ]],

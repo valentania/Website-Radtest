@@ -21,14 +21,14 @@ class GeneralSettingsController extends Controller
         return view('settings.general', [
             'defaults' => SettingsController::defaultsFor($user),
             'confirmRun' => self::confirmRun($user),
-            'maxUsers' => (int) config('jmeter.max_virtual_users'),
+            'maxUsers' => (int) config('engine.max_virtual_users'),
         ]);
     }
 
     public function update(Request $request)
     {
         $data = $request->validate([
-            'def_users' => ['required', 'integer', 'min:1', 'max:' . (int) config('jmeter.max_virtual_users')],
+            'def_users' => ['required', 'integer', 'min:1', 'max:' . (int) config('engine.max_virtual_users')],
             'def_duration' => ['required', 'in:30,60,120,300'],
             'def_ramp' => ['required', 'in:0,5,10,30,60'],
             'def_method' => ['required', 'in:GET,POST'],
@@ -53,14 +53,14 @@ class GeneralSettingsController extends Controller
 
     public function testConnection()
     {
-        $path = config('jmeter.path');
+        $path = config('engine.path');
 
         if (! is_executable($path)) {
-            return back()->with('engine', ['ok' => false, 'message' => 'JMeter was not found or cannot be executed.']);
+            return back()->with('engine', ['ok' => false, 'message' => 'Load engine was not found or cannot be executed.']);
         }
 
         try {
-            $result = Process::timeout(40)->run([$path, '--version']);
+            $result = Process::timeout(40)->run([$path, '-version']);
         } catch (\Throwable $e) {
             return back()->with('engine', ['ok' => false, 'message' => 'Pengecekan gagal atau melewati batas waktu.']);
         }
@@ -71,7 +71,7 @@ class GeneralSettingsController extends Controller
         }
 
         if (! $result->successful() || ! $version) {
-            return back()->with('engine', ['ok' => false, 'message' => 'JMeter exists, but its version could not be read. Check the Java installation.']);
+            return back()->with('engine', ['ok' => false, 'message' => 'The load engine exists, but its version could not be read.']);
         }
 
         return back()->with('engine', ['ok' => true, 'version' => $version]);

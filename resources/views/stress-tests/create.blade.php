@@ -161,7 +161,7 @@
                         <input type="number" id="f-rate" name="request_rate" value="{{ old('request_rate') }}" min="1" max="1000" placeholder="e.g. 100">
                         <span class="rate-unit">requests/second</span>
                     </div>
-                    <div class="hint" style="margin-top:6px;">1 - 1000. Batas ini baru diterapkan saat integrasi JMeter selesai.</div>
+                    <div class="hint" style="margin-top:6px;">1 - 1000. Caps the number of requests per second for the whole test.</div>
                     @error('request_rate') <div class="error">{{ $message }}</div> @enderror
                 </div>
             </div>

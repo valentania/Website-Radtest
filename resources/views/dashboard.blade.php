@@ -203,7 +203,7 @@
         <p class="card-sub">Pintasan ke fitur utama</p>
         <div class="qa-grid">
             <a class="qa qa-blue" href="{{ route('stress-tests.create') }}">
-                <strong>New Stress Test</strong><span>Create a new JMeter test</span>
+                <strong>New Stress Test</strong><span>Create a new load test</span>
             </a>
             <a class="qa qa-green" href="#history">
                 <strong>View History</strong><span>See previous test runs</span>

@@ -157,11 +157,11 @@
     <section class="two section-gap">
         <div class="card">
             <h2 class="h2">Response Time</h2>
-            <div class="chart-empty">Grafik muncul setelah test selesai atau dihentikan dan ada hasil dari JMeter.</div>
+            <div class="chart-empty">The chart appears after a test completes or is stopped and has results.</div>
         </div>
         <div class="card">
             <h2 class="h2">Throughput</h2>
-            <div class="chart-empty">Grafik muncul setelah test selesai atau dihentikan dan ada hasil dari JMeter.</div>
+            <div class="chart-empty">The chart appears after a test completes or is stopped and has results.</div>
         </div>
     </section>
     @endif

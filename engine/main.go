@@ -53,7 +53,12 @@ func main() {
 	timeout := flag.Int("timeout", 30, "request timeout seconds")
 	var params multi
 	flag.Var(&params, "param", "query parameter name=value (repeatable)")
+	showVersion := flag.Bool("version", false, "print version and exit")
 	flag.Parse()
+	if *showVersion {
+		fmt.Println("radload 1.0.0")
+		return
+	}
 
 	u, err := url.Parse(*target)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {

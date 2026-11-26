@@ -35,7 +35,7 @@
 
     @php
         $engine = session('engine');
-        $path = config('jmeter.path');
+        $path = config('engine.path');
         $exists = is_executable($path);
     @endphp
 
@@ -114,8 +114,8 @@
             <section class="card gn-card">
                 <div class="eng-head">
                     <div>
-                        <h2>Apache JMeter Engine</h2>
-                        <p class="sub">Configure the JMeter execution environment</p>
+                        <h2>Go Load Engine</h2>
+                        <p class="sub">Configure the load engine execution environment</p>
                     </div>
                     @if ($engine && $engine['ok'])
                         <span class="pill pill-ok">Connected</span>
@@ -130,7 +130,7 @@
 
                 <div class="eng-grid">
                     <div><div class="k">Engine Status</div><div class="v">{{ $exists ? 'Available' : 'Not found' }}</div></div>
-                    <div><div class="k">Engine Version</div><div class="v">{{ $engine && $engine['ok'] ? 'Apache JMeter ' . $engine['version'] : 'Klik Test Connection' }}</div></div>
+                    <div><div class="k">Engine Version</div><div class="v">{{ $engine && $engine['ok'] ? 'radload ' . $engine['version'] : 'Klik Test Connection' }}</div></div>
                     <div><div class="k">Engine Location</div><div class="v">{{ $path }}</div></div>
                 </div>
 

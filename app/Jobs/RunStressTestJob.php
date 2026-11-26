@@ -65,7 +65,7 @@ class RunStressTestJob implements ShouldQueue
 
                 if (time() > $deadline) {
                     $this->kill($proc, $jmx);
-                    throw new RuntimeException('JMeter melewati batas waktu dan dihentikan.');
+                    throw new RuntimeException('The load engine exceeded its time limit and was stopped.');
                 }
 
                 sleep(1);
@@ -79,7 +79,7 @@ class RunStressTestJob implements ShouldQueue
             }
 
             if (! $result->successful() || ! is_file($jtl)) {
-                throw new RuntimeException('JMeter gagal dijalankan (kode ' . $result->exitCode() . '). Lihat ' . $log);
+                throw new RuntimeException('Load engine failed to run (code ' . $result->exitCode() . ' See ' . $log);
             }
 
             $stats = $svc->parseJtl($jtl);
@@ -137,7 +137,7 @@ class RunStressTestJob implements ShouldQueue
     }
 
     /**
-     * Skrip jmeter menjalankan java sebagai proses lain, jadi
+     * Process lookup by output file path,
      * selain signal ke proses utama, java dicari lewat path .jmx unik.
      */
     private function kill(InvokedProcess $proc, string $jmx): void
