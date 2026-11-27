@@ -40,6 +40,7 @@
         <tr><td class="k">Error rate</td><td>{{ $t->error_rate }}%</td></tr>
     </table>
 
+    @include('exports.stats')
     @if ($series)
         @include('exports.charts')
         <h2>Per second (each row = {{ $series['bucket'] }} s)</h2>

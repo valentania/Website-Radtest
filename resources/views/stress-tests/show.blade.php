@@ -110,6 +110,7 @@
         </div>
     </section>
 
+    @include('partials.test-stats')
     @if (! empty($series))
     <section class="two section-gap">
         <div class="card">
