@@ -92,6 +92,10 @@
             @break
     @endswitch
 
+    @if ($test->status === 'running')
+        @include('partials.live-progress')
+    @endif
+
     <section class="card">
         <h2 class="h2">Test Result</h2>
         <div class="result-grid">
@@ -200,6 +204,5 @@
     </section>
 
     @if ($test->status === 'running')
-        <script>setTimeout(() => window.location.reload(), 3000);</script>
     @endif
 @endsection

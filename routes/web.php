@@ -89,3 +89,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/notifications/read-all', [App\Http\Controllers\NotificationController::class, 'readAll'])
         ->name('notifications.readall');
 });
+
+Route::middleware('auth')->group(function () {
+    Route::get('/stress-tests/{stressTest}/progress', [App\Http\Controllers\ProgressController::class, 'show'])
+        ->whereNumber('stressTest')->middleware('throttle:120,1')->name('stress-tests.progress');
+});

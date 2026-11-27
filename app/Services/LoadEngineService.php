@@ -54,6 +54,7 @@ class LoadEngineService
             '-ramp', (string) (int) $test->ramp_up_seconds,
             '-duration', (string) (int) $test->duration_seconds,
             '-out', $out,
+            '-progress', dirname($out) . '/progress.json',
         ];
 
         if ($test->request_rate) {

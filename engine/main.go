@@ -51,6 +51,7 @@ func main() {
 	ctype := flag.String("content-type", "application/json", "content type for body")
 	out := flag.String("out", "result.csv", "output CSV path")
 	timeout := flag.Int("timeout", 30, "request timeout seconds")
+	progress := flag.String("progress", "", "progress JSON path")
 	var params multi
 	flag.Var(&params, "param", "query parameter name=value (repeatable)")
 	showVersion := flag.Bool("version", false, "print version and exit")
@@ -114,7 +115,7 @@ func main() {
 		w.Write([]string{"timeStamp", "elapsed", "label", "responseCode", "responseMessage", "threadName",
 			"dataType", "success", "failureMessage", "bytes", "sentBytes", "grpThreads", "allThreads",
 			"URL", "Latency", "IdleTime", "Connect"})
-		var total, failed int64
+		var total, failed, last int64
 		tick := time.NewTicker(time.Second)
 		defer tick.Stop()
 		for {
@@ -139,8 +140,11 @@ func main() {
 				})
 			case <-tick.C:
 				w.Flush()
-				fmt.Printf("progress elapsed=%d total=%d failed=%d active=%d\n",
-					int(time.Since(start).Seconds()), total, failed, atomic.LoadInt64(&active))
+				el := int(time.Since(start).Seconds())
+				ac := atomic.LoadInt64(&active)
+				fmt.Printf("progress elapsed=%d total=%d failed=%d active=%d\n", el, total, failed, ac)
+				writeProgress(*progress, el, *dur, total, failed, ac, total-last)
+				last = total
 			}
 		}
 	}()
@@ -228,4 +232,17 @@ func doOne(ctx context.Context, client *http.Client, method, target, body, ctype
 		r.latency = (f - begin.UnixNano()) / int64(time.Millisecond)
 	}
 	rows <- r
+
+}
+
+func writeProgress(path string, elapsed, duration int, total, failed, active, rps int64) {
+	if path == "" {
+		return
+	}
+	data := fmt.Sprintf(`{"elapsed":%d,"duration":%d,"total":%d,"failed":%d,"active":%d,"rps":%d}`,
+		elapsed, duration, total, failed, active, rps)
+	tmp := path + ".tmp"
+	if os.WriteFile(tmp, []byte(data), 0644) == nil {
+		os.Rename(tmp, path)
+	}
 }
