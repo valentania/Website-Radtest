@@ -94,3 +94,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/stress-tests/{stressTest}/progress', [App\Http\Controllers\ProgressController::class, 'show'])
         ->whereNumber('stressTest')->middleware('throttle:120,1')->name('stress-tests.progress');
 });
+
+Route::middleware('auth')->group(function () {
+    Route::get('/stress-tests/{stressTest}/export/csv', [App\Http\Controllers\ExportController::class, 'csv'])
+        ->whereNumber('stressTest')->middleware('throttle:20,1')->name('stress-tests.export.csv');
+});

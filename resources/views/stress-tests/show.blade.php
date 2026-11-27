@@ -98,6 +98,7 @@
 
     <section class="card">
         <h2 class="h2">Test Result</h2>
+        @include('partials.export-buttons')
         <div class="result-grid">
             <div><div class="stat-label">Total Requests</div><div class="stat-number">{{ $test->total_requests !== null ? number_format($test->total_requests) : '-' }}</div></div>
             <div><div class="stat-label">Successful</div><div class="stat-number">{{ $test->successful_requests !== null ? number_format($test->successful_requests) : '-' }}</div></div>
