@@ -99,3 +99,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/stress-tests/{stressTest}/export/csv', [App\Http\Controllers\ExportController::class, 'csv'])
         ->whereNumber('stressTest')->middleware('throttle:20,1')->name('stress-tests.export.csv');
 });
+
+Route::middleware('auth')->group(function () {
+    Route::get('/stress-tests/{stressTest}/export/pdf', [App\Http\Controllers\PdfExportController::class, 'pdf'])
+        ->whereNumber('stressTest')->middleware('throttle:10,1')->name('stress-tests.export.pdf');
+});
