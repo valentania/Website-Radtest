@@ -10,6 +10,6 @@
     @if (auth()->user()->avatar_path)
         <button type="submit" form="avatar-delete-form" style="background:none; border:0; color:var(--error); font:inherit; font-size:13px; cursor:pointer; margin-left:8px;">Delete</button>
     @endif
-    <div class="hint" style="margin-top:6px;">JPG, PNG, atau WebP, maksimal 2 MB</div>
+    <div class="hint" style="margin-top:6px;">JPG, PNG, or WebP, maximum 2 MB</div>
     @error('avatar') <div class="error">{{ $message }}</div> @enderror
 </div>

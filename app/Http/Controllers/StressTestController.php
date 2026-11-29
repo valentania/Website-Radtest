@@ -179,6 +179,8 @@ class StressTestController extends Controller
             'virtual_users' => ['required', 'integer', 'min:1', 'max:1000'],
             'ramp_up_seconds' => ['required', 'integer', 'min:0', 'max:3600'],
             'duration_seconds' => ['required', 'integer', 'min:1', 'max:3600'],
+            'threshold_p95_ms' => ['nullable', 'integer', 'min:1', 'max:60000'],
+            'threshold_error_pct' => ['nullable', 'numeric', 'min:0', 'max:100'],
 
             'params' => ['nullable', 'array', 'max:20'],
             'params.*.name' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z0-9_.\-\[\]]+$/'],

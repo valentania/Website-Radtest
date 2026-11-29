@@ -29,7 +29,7 @@
         <div class="ph">
             <span>Notifications</span>
             @if ($unread > 0)
-                <form method="POST" action="{{ route('notifications.readall') }}" style="margin:0;">@csrf<button type="submit">Tandai semua dibaca</button></form>
+                <form method="POST" action="{{ route('notifications.readall') }}" style="margin:0;">@csrf<button type="submit">Mark all as read</button></form>
             @endif
         </div>
         @forelse ($items as $n)

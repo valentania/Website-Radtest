@@ -52,12 +52,15 @@ func main() {
 	out := flag.String("out", "result.csv", "output CSV path")
 	timeout := flag.Int("timeout", 30, "request timeout seconds")
 	progress := flag.String("progress", "", "progress JSON path")
+	mode := flag.String("mode", "vu", "vu or rate")
+	maxVUs := flag.Int("maxvus", 100, "max simultaneous requests in rate mode")
+	showVersion := flag.Bool("version", false, "print version and exit")
 	var params multi
 	flag.Var(&params, "param", "query parameter name=value (repeatable)")
-	showVersion := flag.Bool("version", false, "print version and exit")
 	flag.Parse()
+
 	if *showVersion {
-		fmt.Println("radload 1.0.0")
+		fmt.Println("radload 1.1.0")
 		return
 	}
 
@@ -69,8 +72,17 @@ func main() {
 	if *method != "GET" && *method != "POST" {
 		fatal("method must be GET or POST")
 	}
-	if *users < 1 || *users > 10000 || *dur < 1 || *ramp < 0 || *rate < 0 || *timeout < 1 {
+	if *users < 1 || *users > 10000 || *dur < 1 || *ramp < 0 || *rate < 0 || *rate > 100000 || *timeout < 1 {
 		fatal("invalid numeric option")
+	}
+	if *mode != "vu" && *mode != "rate" {
+		fatal("mode must be vu or rate")
+	}
+	if *maxVUs < 1 || *maxVUs > 10000 {
+		fatal("invalid maxvus")
+	}
+	if *mode == "rate" && *rate < 1 {
+		fatal("rate mode needs -rate >= 1")
 	}
 
 	q := u.Query()
@@ -94,9 +106,13 @@ func main() {
 	signal.Notify(sig, syscall.SIGINT, syscall.SIGTERM)
 	go func() { <-sig; cancel() }()
 
+	conns := *users
+	if *mode == "rate" {
+		conns = *maxVUs
+	}
 	tr := &http.Transport{
-		MaxIdleConns:        *users,
-		MaxIdleConnsPerHost: *users,
+		MaxIdleConns:        conns,
+		MaxIdleConnsPerHost: conns,
 		IdleConnTimeout:     30 * time.Second,
 	}
 	client := &http.Client{Transport: tr, Timeout: time.Duration(*timeout) * time.Second}
@@ -106,7 +122,7 @@ func main() {
 		fatal("cannot create output file")
 	}
 	rows := make(chan row, 4096)
-	var active int64
+	var active, dropped int64
 	start := time.Now()
 
 	done := make(chan struct{})
@@ -124,6 +140,7 @@ func main() {
 				if !ok {
 					w.Flush()
 					f.Close()
+					writeProgress(*progress, int(time.Since(start).Seconds()), *dur, total, failed, 0, 0, atomic.LoadInt64(&dropped))
 					close(done)
 					return
 				}
@@ -143,11 +160,19 @@ func main() {
 				el := int(time.Since(start).Seconds())
 				ac := atomic.LoadInt64(&active)
 				fmt.Printf("progress elapsed=%d total=%d failed=%d active=%d\n", el, total, failed, ac)
-				writeProgress(*progress, el, *dur, total, failed, ac, total-last)
+				writeProgress(*progress, el, *dur, total, failed, ac, total-last, atomic.LoadInt64(&dropped))
 				last = total
 			}
 		}
 	}()
+
+	if *mode == "rate" {
+		runRate(ctx, client, *method, finalURL, *body, *ctype, *rate, *ramp, *maxVUs, rows, &active, &dropped)
+		close(rows)
+		<-done
+		fmt.Println("finished")
+		return
+	}
 
 	var tokens <-chan time.Time
 	if *rate > 0 {
@@ -187,6 +212,60 @@ func main() {
 	close(rows)
 	<-done
 	fmt.Println("finished")
+}
+
+func writeProgress(path string, elapsed, duration int, total, failed, active, rps, dropped int64) {
+	if path == "" {
+		return
+	}
+	data := fmt.Sprintf(`{"elapsed":%d,"duration":%d,"total":%d,"failed":%d,"active":%d,"rps":%d,"dropped":%d}`,
+		elapsed, duration, total, failed, active, rps, dropped)
+	tmp := path + ".tmp"
+	if os.WriteFile(tmp, []byte(data), 0644) == nil {
+		os.Rename(tmp, path)
+	}
+}
+
+func runRate(ctx context.Context, client *http.Client, method, target, body, ctype string, rate, ramp, maxVUs int, rows chan<- row, active, dropped *int64) {
+	var wg sync.WaitGroup
+	var sent, n int64
+	start := time.Now()
+	tk := time.NewTicker(10 * time.Millisecond)
+	defer tk.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			wg.Wait()
+			return
+		case <-tk.C:
+		}
+		t := time.Since(start).Seconds()
+		r, rp := float64(rate), float64(ramp)
+		var expected float64
+		switch {
+		case rp > 0 && t < rp:
+			expected = r * t * t / (2 * rp)
+		case rp > 0:
+			expected = r * (t - rp/2)
+		default:
+			expected = r * t
+		}
+		for float64(sent) < expected {
+			sent++
+			if atomic.LoadInt64(active) >= int64(maxVUs) {
+				atomic.AddInt64(dropped, 1)
+				continue
+			}
+			atomic.AddInt64(active, 1)
+			n++
+			wg.Add(1)
+			go func(id int64) {
+				defer wg.Done()
+				defer atomic.AddInt64(active, -1)
+				doOne(ctx, client, method, target, body, ctype, "Arrival-"+strconv.FormatInt(id%int64(maxVUs)+1, 10), rows)
+			}(n)
+		}
+	}
 }
 
 func doOne(ctx context.Context, client *http.Client, method, target, body, ctype, thread string, rows chan<- row) {
@@ -232,17 +311,4 @@ func doOne(ctx context.Context, client *http.Client, method, target, body, ctype
 		r.latency = (f - begin.UnixNano()) / int64(time.Millisecond)
 	}
 	rows <- r
-
-}
-
-func writeProgress(path string, elapsed, duration int, total, failed, active, rps int64) {
-	if path == "" {
-		return
-	}
-	data := fmt.Sprintf(`{"elapsed":%d,"duration":%d,"total":%d,"failed":%d,"active":%d,"rps":%d}`,
-		elapsed, duration, total, failed, active, rps)
-	tmp := path + ".tmp"
-	if os.WriteFile(tmp, []byte(data), 0644) == nil {
-		os.Rename(tmp, path)
-	}
 }

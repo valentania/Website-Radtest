@@ -61,7 +61,7 @@
                     </label>
 
                     <label id="em-pass" style="{{ $errors->has('current_password') ? '' : 'display:none;' }}">
-                        Password saat ini (wajib untuk mengubah email)
+                        Current password (required to change your email)
                         <input type="password" name="current_password" autocomplete="current-password">
                         @error('current_password') <div class="error">{{ $message }}</div> @enderror
                     </label>

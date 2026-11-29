@@ -4,7 +4,7 @@
 @endphp
 <section class="card st-card" id="general">
     <h2>Preferences</h2>
-    <p class="sub">Time Zone berlaku untuk semua waktu yang tampil di akunmu</p>
+    <p class="sub">Time Zone applies to every time shown in your account</p>
 
     <label>Time Zone
         <select name="timezone">
@@ -17,11 +17,11 @@
 
     <label>Language
         <select disabled><option>English</option></select>
-        <div class="hint">Hanya English untuk saat ini.</div>
+        <div class="hint">English only for now.</div>
     </label>
 
     <label>Theme
         <select disabled><option>Light</option></select>
-        <div class="hint">RADTEST memakai tema terang sesuai desain.</div>
+        <div class="hint">RADTEST uses a light theme by design.</div>
     </label>
 </section>

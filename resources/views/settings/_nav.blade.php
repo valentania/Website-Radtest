@@ -16,7 +16,7 @@
         @if (Route::has($routeName))
             <a href="{{ route($routeName) }}" class="{{ $active === $key ? 'on' : '' }}">{{ $label }}</a>
         @else
-            <a class="off" title="Segera tersedia">{{ $label }}</a>
+            <a class="off" title="Coming soon">{{ $label }}</a>
         @endif
     @endforeach
 </nav>

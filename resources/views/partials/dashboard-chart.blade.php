@@ -57,7 +57,7 @@
                     <option value="{{ $c->id }}" @selected($c->id === $chosen->id)>{{ $c->name }} ({{ $c->completed_at->format('d M H:i') }})</option>
                 @endforeach
             </select>
-            <a href="{{ route('stress-tests.show', $chosen) }}" style="color:var(--primary); text-decoration:none; font-size:12px;">Lihat detail</a>
+            <a href="{{ route('stress-tests.show', $chosen) }}" style="color:var(--primary); text-decoration:none; font-size:12px;">View details</a>
         </form>
         <div style="height:260px;"><canvas id="dash-chart"></canvas></div>
         <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>

@@ -14,6 +14,8 @@ class StressTest extends Model
         'virtual_users',
         'ramp_up_seconds',
         'duration_seconds',
+        'threshold_p95_ms',
+        'threshold_error_pct',
         'request_params',
         'body_type',
         'request_body',

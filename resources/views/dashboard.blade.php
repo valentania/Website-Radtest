@@ -200,7 +200,7 @@
     {{-- Quick Actions --}}
     <section class="card">
         <h2 class="card-title">Quick Actions</h2>
-        <p class="card-sub">Pintasan ke fitur utama</p>
+        <p class="card-sub">Shortcuts to main features</p>
         <div class="qa-grid">
             <a class="qa qa-blue" href="{{ route('stress-tests.create') }}">
                 <strong>New Stress Test</strong><span>Create a new load test</span>

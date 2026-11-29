@@ -94,16 +94,16 @@
                         </label>
 
                         <label>
-                            Ramp-up (detik) <span class="req">*</span>
+                            Ramp-up (seconds) <span class="req">*</span>
                             <input type="number" id="f-ramp" name="ramp_up_seconds" value="{{ old('ramp_up_seconds', $defaults['ramp']) }}" min="0" max="3600">
-                            <div class="hint">Waktu menaikkan user bertahap</div>
+                            <div class="hint">Time to ramp users up gradually</div>
                             @error('ramp_up_seconds') <div class="error">{{ $message }}</div> @enderror
                         </label>
                     </div>
 
                     <div class="form-grid-3">
                         <label>
-                            Duration (detik) <span class="req">*</span>
+                            Duration (seconds) <span class="req">*</span>
                             <input type="number" id="f-duration" name="duration_seconds" value="{{ old('duration_seconds', $defaults['duration']) }}" min="1" max="3600">
                             <div class="hint">1 - 3600</div>
                             @error('duration_seconds') <div class="error">{{ $message }}</div> @enderror
@@ -111,10 +111,12 @@
                     </div>
                 </div>
 
+                @include('partials.threshold-field')
+
                 {{-- Section 2 --}}
                 <div class="card" style="margin-top:20px;">
                     <div class="section-head">
-                        <div class="step">2</div>
+                        <div class="step">3</div>
                         <div>
                             <h2>Request Configuration <span class="opt">(Optional)</span></h2>
                             <p>Configure the request parameters and body for your test</p>
@@ -126,7 +128,7 @@
                             <h3>Request Parameters</h3>
                             <div id="param-list"></div>
                             <button type="button" class="btn-outline" id="add-param">+ Add Parameter</button>
-                            <div class="hint" style="margin-top:8px;">Dikirim sebagai query string (?nama=nilai). Maksimal 20.</div>
+                            <div class="hint" style="margin-top:8px;">Sent as a query string (?name=value). Maximum 20.</div>
                             @foreach ($errors->get('params.*') as $msgs)
                                 @foreach ($msgs as $m) <div class="error">{{ $m }}</div> @endforeach
                             @endforeach
@@ -140,7 +142,7 @@
                                 <option value="json" @selected(old('body_type', 'json') === 'json')>JSON</option>
                                 <option value="text" @selected(old('body_type') === 'text')>Text</option>
                             </select>
-                            <div class="hint" id="body-hint" style="margin-top:8px;">Body hanya bisa diisi jika method POST.</div>
+                            <div class="hint" id="body-hint" style="margin-top:8px;">The body is only available for the POST method.</div>
                             @error('request_body') <div class="error">{{ $message }}</div> @enderror
                             @error('body_type') <div class="error">{{ $message }}</div> @enderror
                         </div>
@@ -150,7 +152,7 @@
                 {{-- Section 3 --}}
                 <div class="card" style="margin-top:20px;">
                     <div class="section-head">
-                        <div class="step">3</div>
+                        <div class="step">4</div>
                         <div>
                             <h2>Request Rate <span class="opt">(Optional)</span></h2>
                             <p>Set request limit if needed. Leave empty for no limit</p>
@@ -263,8 +265,8 @@
             $('f-body').disabled = !isPost;
             $('f-body-type').disabled = !isPost;
             $('body-hint').textContent = isPost
-                ? 'Body dikirim apa adanya. Jika JSON, formatnya akan diperiksa.'
-                : 'Body hanya bisa diisi jika method POST.';
+                ? 'The body is sent as-is. If JSON, its format is validated.'
+                : 'The body is only available for the POST method.';
         }
 
         function update() {

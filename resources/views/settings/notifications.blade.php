@@ -29,7 +29,7 @@
 
     @php
         $groups = [
-            ['Notification Method', 'Pilih cara menerima notifikasi', [
+            ['Notification Method', 'Choose how you receive notifications', [
                 'in_app' => ['In-App Notifications', 'Receive notifications within the RADTEST application'],
                 'email' => ['Email Notifications', 'Receive notifications via email'],
             ]],
@@ -75,7 +75,7 @@
                                 <label style="margin:10px 0 0;">
                                     Email Address
                                     <input type="email" value="{{ $user->email }}" disabled>
-                                    <div class="hint">Notifications will be sent to this email address (email akunmu)</div>
+                                    <div class="hint">Notifications will be sent to this email address (your account email)</div>
                                 </label>
                             @endif
                         @endforeach

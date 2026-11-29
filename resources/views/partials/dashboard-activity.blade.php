@@ -51,7 +51,7 @@
 
     <div class="card">
         <h2 class="card-title">Live Activity</h2>
-        <p class="card-sub">Aktivitas terbaru dari test-mu</p>
+        <p class="card-sub">Latest activity from your tests</p>
         @if ($activity->isEmpty())
             <div class="chart-empty" style="height:140px;">No activity yet.</div>
         @else

@@ -141,7 +141,7 @@
                 <form method="POST" action="{{ route('settings.general.test') }}">
                     @csrf
                     <button type="submit" class="btn btn-secondary" style="color:var(--primary); border-color:var(--primary);" id="tc-btn">Test Connection</button>
-                    <span class="hint" id="tc-note" style="display:none; margin-left:10px;">Memeriksa... bisa sampai 10 detik</span>
+                    <span class="hint" id="tc-note" style="display:none; margin-left:10px;">Checking... this can take up to 10 seconds</span>
                 </form>
             </section>
         </div>

@@ -55,6 +55,15 @@ class ExportController extends Controller
             $put(['Throughput (req/s)', $t->throughput]);
             $put(['Error rate (%)', $t->error_rate]);
 
+            $th = \App\Services\Thresholds::evaluate($t, \App\Services\JtlStats::forTest($t));
+            if ($th) {
+                $put([]);
+                $put(['Thresholds', $th['passed'] ? 'PASSED' : 'FAILED']);
+                foreach ($th['checks'] as $c) {
+                    $put([$c['label'], 'limit ' . $c['rule'], 'actual ' . $c['actual'], $c['ok'] ? 'Pass' : 'Fail']);
+                }
+            }
+
             if ($series) {
                 $put([]);
                 $put(['Second', 'Requests', 'Avg response (ms)', 'Throughput (req/s)']);

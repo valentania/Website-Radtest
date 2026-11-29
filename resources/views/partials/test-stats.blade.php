@@ -3,6 +3,7 @@
     $names = ['200' => 'OK', '201' => 'Created', '204' => 'No Content', '301' => 'Moved Permanently', '302' => 'Found', '400' => 'Bad Request', '401' => 'Unauthorized', '403' => 'Forbidden', '404' => 'Not Found', '405' => 'Method Not Allowed', '429' => 'Rate Limited', '500' => 'Server Error', '502' => 'Bad Gateway', '503' => 'Service Unavailable', '504' => 'Gateway Timeout', 'Error' => 'Connection error / timeout', 'other' => 'Other codes'];
 @endphp
 @if ($st)
+@include('partials.threshold-result')
 <section class="card" style="margin-top:24px;">
     <h2 class="h2">Response Time Percentiles</h2>
     <div class="result-grid">

@@ -37,7 +37,7 @@
                 <h1 class="page-title">{{ $test->name }}</h1>
                 <span class="badge badge-{{ $test->status }}">{{ ucfirst($test->status) }}</span>
             </div>
-            <p class="page-subtitle">Dibuat {{ $test->created_at->format('d M Y, H:i') }}</p>
+            <p class="page-subtitle">Created {{ $test->created_at->format('d M Y, H:i') }}</p>
         </div>
 
         <div style="display:flex; gap:10px;">
