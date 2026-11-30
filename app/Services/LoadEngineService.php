@@ -73,6 +73,14 @@ class LoadEngineService
             }
         }
 
+        if (! empty($test->stages)) {
+            $parts = [];
+            foreach ((array) $test->stages as $s) {
+                $parts[] = (int) $s['duration'] . ':' . (int) $s['target'];
+            }
+            array_push($cmd, '-stages', implode(',', $parts));
+        }
+
         return $cmd;
     }
 

@@ -14,6 +14,8 @@ class StressTest extends Model
         'virtual_users',
         'ramp_up_seconds',
         'duration_seconds',
+        'stages',
+        'test_type',
         'threshold_p95_ms',
         'threshold_error_pct',
         'request_params',
@@ -40,6 +42,7 @@ class StressTest extends Model
     {
         return [
             'request_params' => 'array',
+            'stages' => 'array',
             'started_at' => \App\Casts\UserTimezone::class,
             'created_at' => \App\Casts\UserTimezone::class,
             'updated_at' => \App\Casts\UserTimezone::class,

@@ -54,6 +54,7 @@ func main() {
 	progress := flag.String("progress", "", "progress JSON path")
 	mode := flag.String("mode", "vu", "vu or rate")
 	maxVUs := flag.Int("maxvus", 100, "max simultaneous requests in rate mode")
+	stagesArg := flag.String("stages", "", "stages as duration:target,... (overrides -duration and -users)")
 	showVersion := flag.Bool("version", false, "print version and exit")
 	var params multi
 	flag.Var(&params, "param", "query parameter name=value (repeatable)")
@@ -83,6 +84,17 @@ func main() {
 	}
 	if *mode == "rate" && *rate < 1 {
 		fatal("rate mode needs -rate >= 1")
+	}
+
+	var stages []stage
+	if *stagesArg != "" {
+		var stTotal, stMax int
+		stages, stTotal, stMax, err = parseStages(*stagesArg)
+		if err != nil {
+			fatal(err.Error())
+		}
+		*dur = stTotal
+		*users = stMax
 	}
 
 	q := u.Query()
@@ -168,6 +180,14 @@ func main() {
 
 	if *mode == "rate" {
 		runRate(ctx, client, *method, finalURL, *body, *ctype, *rate, *ramp, *maxVUs, rows, &active, &dropped)
+		close(rows)
+		<-done
+		fmt.Println("finished")
+		return
+	}
+
+	if len(stages) > 0 {
+		runStages(ctx, client, *method, finalURL, *body, *ctype, stages, *users, rows, &active)
 		close(rows)
 		<-done
 		fmt.Println("finished")

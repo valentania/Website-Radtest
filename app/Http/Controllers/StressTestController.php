@@ -181,6 +181,10 @@ class StressTestController extends Controller
             'duration_seconds' => ['required', 'integer', 'min:1', 'max:3600'],
             'threshold_p95_ms' => ['nullable', 'integer', 'min:1', 'max:60000'],
             'threshold_error_pct' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'test_type' => ['nullable', 'in:smoke,average,stress,spike,soak,breakpoint,custom'],
+            'stages' => ['nullable', 'array', 'max:20'],
+            'stages.*.duration' => ['required', 'integer', 'min:1', 'max:300'],
+            'stages.*.target' => ['required', 'integer', 'min:0', 'max:100'],
 
             'params' => ['nullable', 'array', 'max:20'],
             'params.*.name' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z0-9_.\-\[\]]+$/'],
@@ -223,6 +227,27 @@ class StressTestController extends Controller
             $validated['body_type'] = null;
         } else {
             $validated['body_type'] = $validated['body_type'] ?? 'json';
+        }
+
+        if (! empty($validated['stages'])) {
+            $st = array_values(array_map(
+                fn ($s) => ['duration' => (int) $s['duration'], 'target' => (int) $s['target']],
+                $validated['stages']
+            ));
+            $total = array_sum(array_column($st, 'duration'));
+            $peak = max(array_column($st, 'target'));
+
+            if ($total > (int) config('engine.max_duration_seconds') || $peak < 1 || $peak > (int) config('engine.max_virtual_users')) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'stages' => 'Total duration must be at most ' . (int) config('engine.max_duration_seconds') . ' seconds, and the peak must be between 1 and ' . (int) config('engine.max_virtual_users') . ' users.',
+                ]);
+            }
+
+            $validated['stages'] = $st;
+            $validated['duration_seconds'] = $total;
+            $validated['virtual_users'] = $peak;
+        } else {
+            $validated['stages'] = null;
         }
 
         $validated['status'] = 'pending';
