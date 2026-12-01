@@ -41,6 +41,7 @@
         </div>
 
         <div style="display:flex; gap:10px;">
+            @include('partials.clone-button')
             @if ($test->status === 'running')
                 <form method="POST" action="{{ route('stress-tests.stop', $test) }}" data-confirm="Test akan dihentikan sekarang. Hasil parsial sampai saat ini tetap disimpan." data-confirm-title="Stop test?" data-confirm-ok="Stop Test">
                     @csrf

@@ -310,7 +310,7 @@
             New Stress Test
         </a>
 
-        <a class="nav-link {{ request()->routeIs('history', 'stress-tests.show') ? 'active' : '' }}" href="{{ route('history') }}">
+        <a class="nav-link {{ request()->routeIs('history', 'stress-tests.show', 'compare') ? 'active' : '' }}" href="{{ route('history') }}">
             History
         </a>
 

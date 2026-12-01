@@ -23,6 +23,7 @@
     </div>
 
     <div class="filters">
+        <a class="chip" href="{{ route('compare') }}">Compare tests</a>
         <a class="chip {{ $status === null ? 'on' : '' }}" href="{{ route('history') }}">All ({{ $allCount }})</a>
         @foreach ($statuses as $s)
             <a class="chip {{ $status === $s ? 'on' : '' }}" href="{{ route('history', ['status' => $s]) }}">

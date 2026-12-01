@@ -104,3 +104,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/stress-tests/{stressTest}/export/pdf', [App\Http\Controllers\PdfExportController::class, 'pdf'])
         ->whereNumber('stressTest')->middleware('throttle:10,1')->name('stress-tests.export.pdf');
 });
+
+Route::middleware('auth')->group(function () {
+    Route::get('/stress-tests/{stressTest}/clone', [App\Http\Controllers\CloneController::class, 'show'])
+        ->whereNumber('stressTest')->middleware('throttle:30,1')->name('stress-tests.clone');
+    Route::get('/compare', [App\Http\Controllers\CompareController::class, 'index'])->name('compare');
+});
