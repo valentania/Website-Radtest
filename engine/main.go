@@ -52,6 +52,7 @@ func main() {
 	out := flag.String("out", "result.csv", "output CSV path")
 	timeout := flag.Int("timeout", 30, "request timeout seconds")
 	progress := flag.String("progress", "", "progress JSON path")
+	headersFile := flag.String("headers-file", "", "file with extra request headers, one per line, removed after reading")
 	mode := flag.String("mode", "vu", "vu or rate")
 	maxVUs := flag.Int("maxvus", 100, "max simultaneous requests in rate mode")
 	stagesArg := flag.String("stages", "", "stages as duration:target,... (overrides -duration and -users)")
@@ -61,7 +62,7 @@ func main() {
 	flag.Parse()
 
 	if *showVersion {
-		fmt.Println("radload 1.1.0")
+		fmt.Println("radload 1.2.0")
 		return
 	}
 
@@ -127,7 +128,11 @@ func main() {
 		MaxIdleConnsPerHost: conns,
 		IdleConnTimeout:     30 * time.Second,
 	}
-	client := &http.Client{Transport: tr, Timeout: time.Duration(*timeout) * time.Second}
+	hdr, err := loadHeaders(*headersFile)
+	if err != nil {
+		fatal(err.Error())
+	}
+	client := &http.Client{Transport: hdrRT{tr, hdr}, Timeout: time.Duration(*timeout) * time.Second}
 
 	f, err := os.Create(*out)
 	if err != nil {

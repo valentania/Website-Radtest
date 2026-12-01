@@ -81,6 +81,25 @@ class LoadEngineService
             array_push($cmd, '-stages', implode(',', $parts));
         }
 
+        $hdrLines = [];
+        if ($test->auth_type === 'bearer' && $test->auth_type_token) {
+            $hdrLines[] = 'Authorization: Bearer ' . $test->auth_type_token;
+        }
+        if ($test->cookie_value) {
+            $hdrLines[] = 'Cookie: ' . $test->cookie_value;
+        }
+        foreach ((array) $test->headers as $h) {
+            $hdrLines[] = $h['name'] . ': ' . $h['value'];
+        }
+        $hf = dirname($out) . '/headers.txt';
+        if ($hdrLines) {
+            file_put_contents($hf, implode("\n", $hdrLines) . "\n");
+            chmod($hf, 0600);
+            array_push($cmd, '-headers-file', $hf);
+        } elseif (is_file($hf)) {
+            unlink($hf);
+        }
+
         return $cmd;
     }
 

@@ -181,6 +181,12 @@ class StressTestController extends Controller
             'duration_seconds' => ['required', 'integer', 'min:1', 'max:3600'],
             'threshold_p95_ms' => ['nullable', 'integer', 'min:1', 'max:60000'],
             'threshold_error_pct' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'auth_type' => ['nullable', 'in:none,bearer'],
+            'auth_token' => ['required_if:auth_type,bearer', 'string', 'max:2000'],
+            'cookie' => ['nullable', 'string', 'max:4000'],
+            'headers' => ['nullable', 'array', 'max:10'],
+            'headers.*.name' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z0-9-]+$/'],
+            'headers.*.value' => ['nullable', 'string', 'max:1000'],
             'test_type' => ['nullable', 'in:smoke,average,stress,spike,soak,breakpoint,custom'],
             'stages' => ['nullable', 'array', 'max:20'],
             'stages.*.duration' => ['required', 'integer', 'min:1', 'max:300'],
@@ -252,6 +258,31 @@ class StressTestController extends Controller
             $validated['stages'] = null;
             $validated['test_type'] = null;
         }
+
+        $reserved = ['host', 'content-length', 'connection', 'transfer-encoding', 'authorization', 'cookie'];
+        $hdrs = [];
+        foreach ((array) ($validated['headers'] ?? []) as $h) {
+            $hn = trim((string) ($h['name'] ?? ''));
+            if ($hn === '') {
+                continue;
+            }
+            if (in_array(strtolower($hn), $reserved, true)) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'headers' => "Header '{$hn}' cannot be set here. Use the Authorization or Cookie fields.",
+                ]);
+            }
+            $hdrs[] = [
+                'name' => $hn,
+                'value' => str_replace(["\r", "\n"], '', (string) ($h['value'] ?? '')),
+            ];
+        }
+        $validated['headers'] = $hdrs ?: null;
+        $validated['auth_type'] = $validated['auth_type'] ?? 'none';
+        $validated['auth_type_token'] = $validated['auth_type'] === 'bearer'
+            ? str_replace(["\r", "\n"], '', trim((string) ($validated['auth_token'] ?? '')))
+            : null;
+        $validated['cookie_value'] = str_replace(["\r", "\n"], '', trim((string) ($validated['cookie'] ?? ''))) ?: null;
+        unset($validated['auth_token'], $validated['cookie']);
 
         $validated['status'] = 'pending';
         $validated['user_id'] = $request->user()->id;
