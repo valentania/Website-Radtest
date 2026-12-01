@@ -111,6 +111,7 @@
                     </div>
                 </div>
 
+                @include('partials.stages-field')
                 @include('partials.threshold-field')
 
                 {{-- Section 2 --}}

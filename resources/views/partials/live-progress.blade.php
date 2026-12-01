@@ -6,7 +6,8 @@
     <div style="background:var(--border); border-radius:999px; height:12px; margin:14px 0 6px; overflow:hidden;">
         <div id="lv-bar" style="background:var(--primary); height:100%; width:0%; transition:width .6s;"></div>
     </div>
-    <div id="lv-pct" style="font-weight:600; margin-bottom:16px;">0%</div>
+    <div id="lv-pct" style="font-weight:600;">0%</div>
+    <div id="lv-stage" class="muted" style="margin:2px 0 16px; min-height:18px;"></div>
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:14px;">
         <div><div class="stat-label">Active Users</div><div class="stat-number" id="lv-active" style="font-size:24px;">-</div></div>
         <div><div class="stat-label">Current RPS</div><div class="stat-number" id="lv-rps" style="font-size:24px;">-</div></div>
@@ -18,6 +19,10 @@
     (function () {
         var url = @json(route('stress-tests.progress', $test));
         function mmss(s) { return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+        function stageText(g) {
+            var move = g.from === g.target ? 'hold at ' + g.target + ' users' : g.from + ' to ' + g.target + ' users';
+            return 'Stage ' + g.index + ' of ' + g.total + ': ' + move + ' (' + g.left + ' s left)';
+        }
         function tick() {
             fetch(url, { headers: { 'Accept': 'application/json' } })
                 .then(function (r) { return r.json(); })
@@ -28,6 +33,7 @@
                     document.getElementById('lv-bar').style.width = p.percent + '%';
                     document.getElementById('lv-pct').textContent = p.percent + '%';
                     document.getElementById('lv-time').textContent = mmss(p.elapsed) + ' / ' + mmss(p.duration) + ' (remaining ' + mmss(p.remaining) + ')';
+                    document.getElementById('lv-stage').textContent = p.stage ? stageText(p.stage) : '';
                     document.getElementById('lv-active').textContent = p.active;
                     document.getElementById('lv-rps').textContent = p.rps;
                     document.getElementById('lv-total').textContent = p.total.toLocaleString();
@@ -36,6 +42,6 @@
                 .catch(function () {});
         }
         tick();
-        setInterval(tick, 3000);
+        setInterval(tick, 5000);
     })();
 </script>

@@ -246,8 +246,11 @@ class StressTestController extends Controller
             $validated['stages'] = $st;
             $validated['duration_seconds'] = $total;
             $validated['virtual_users'] = $peak;
+            $validated['ramp_up_seconds'] = 0;
+            $validated['request_rate'] = null;
         } else {
             $validated['stages'] = null;
+            $validated['test_type'] = null;
         }
 
         $validated['status'] = 'pending';
