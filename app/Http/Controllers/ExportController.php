@@ -55,6 +55,20 @@ class ExportController extends Controller
             $put(['Throughput (req/s)', $t->throughput]);
             $put(['Error rate (%)', $t->error_rate]);
 
+            if ($t->auth_type === 'bearer' || $t->cookie_value || ! empty($t->headers)) {
+                $put([]);
+                $put(['Authorization & Headers']);
+                if ($t->auth_type === 'bearer') {
+                    $put(['Authorization', 'Bearer ' . \App\Services\Mask::secret($t->auth_type_token)]);
+                }
+                if ($t->cookie_value) {
+                    $put(['Cookie', \App\Services\Mask::secret($t->cookie_value)]);
+                }
+                foreach ((array) $t->headers as $h) {
+                    $put([$h['name'], \App\Services\Mask::secret($h['value'])]);
+                }
+            }
+
             $th = \App\Services\Thresholds::evaluate($t, \App\Services\JtlStats::forTest($t));
             if ($th) {
                 $put([]);

@@ -111,7 +111,10 @@
                     </div>
                 </div>
 
+                @include('partials.auth-field')
+
                 @include('partials.stages-field')
+                @include('partials.auth-field')
                 @include('partials.threshold-field')
 
                 {{-- Section 2 --}}

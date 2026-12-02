@@ -4,6 +4,7 @@
 @endphp
 @if ($st)
 @include('partials.threshold-result')
+@include('partials.auth-summary')
 @include('partials.stage-profile')
 <section class="card" style="margin-top:24px;">
     <h2 class="h2">Response Time Percentiles</h2>

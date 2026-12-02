@@ -40,6 +40,7 @@
         <tr><td class="k">Error rate</td><td>{{ $t->error_rate }}%</td></tr>
     </table>
 
+    @include('exports.auth')
     @include('exports.threshold')
     @include('exports.stats')
     @if ($series)
