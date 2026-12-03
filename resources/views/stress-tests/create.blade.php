@@ -50,6 +50,7 @@
     <p class="page-subtitle">Configure your stress test before execution</p>
 
     <form method="POST" action="{{ route('stress-tests.store') }}">
+        @include('partials.form-errors')
         @csrf
 
         <div class="form-layout">
@@ -112,9 +113,9 @@
                 </div>
 
                 @include('partials.auth-field')
+                @include('partials.think-field')
 
                 @include('partials.stages-field')
-                @include('partials.auth-field')
                 @include('partials.threshold-field')
 
                 {{-- Section 2 --}}

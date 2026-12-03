@@ -14,6 +14,8 @@ class StressTest extends Model
         'virtual_users',
         'ramp_up_seconds',
         'duration_seconds',
+        'think_min_ms',
+        'think_max_ms',
         'stages',
         'headers',
         'auth_type',

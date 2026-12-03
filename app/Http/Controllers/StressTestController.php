@@ -181,11 +181,13 @@ class StressTestController extends Controller
             'duration_seconds' => ['required', 'integer', 'min:1', 'max:3600'],
             'threshold_p95_ms' => ['nullable', 'integer', 'min:1', 'max:60000'],
             'threshold_error_pct' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'think_min_ms' => ['nullable', 'integer', 'min:0', 'max:60000'],
+            'think_max_ms' => ['nullable', 'integer', 'min:0', 'max:60000'],
             'auth_type' => ['nullable', 'in:none,bearer'],
-            'auth_token' => ['required_if:auth_type,bearer', 'string', 'max:2000'],
+            'auth_token' => ['nullable', 'required_if:auth_type,bearer', 'string', 'max:2000'],
             'cookie' => ['nullable', 'string', 'max:4000'],
             'headers' => ['nullable', 'array', 'max:10'],
-            'headers.*.name' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z0-9-]+$/'],
+            'headers.*.name' => ['nullable', 'string', 'max:100', 'regex:/^[A-Za-z0-9-]+$/'],
             'headers.*.value' => ['nullable', 'string', 'max:1000'],
             'test_type' => ['nullable', 'in:smoke,average,stress,spike,soak,breakpoint,custom'],
             'stages' => ['nullable', 'array', 'max:20'],
@@ -283,6 +285,21 @@ class StressTestController extends Controller
             : null;
         $validated['cookie_value'] = str_replace(["\r", "\n"], '', trim((string) ($validated['cookie'] ?? ''))) ?: null;
         unset($validated['auth_token'], $validated['cookie']);
+
+        $tmin = $validated['think_min_ms'] ?? null;
+        $tmax = $validated['think_max_ms'] ?? null;
+        if ($tmin !== null && $tmax !== null && (int) $tmax < (int) $tmin) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'think_max_ms' => 'Maximum think time must be greater than or equal to the minimum.',
+            ]);
+        }
+        if ($tmin === null && $tmax === null) {
+            $validated['think_min_ms'] = null;
+            $validated['think_max_ms'] = null;
+        } else {
+            $validated['think_min_ms'] = (int) ($tmin ?? 0);
+            $validated['think_max_ms'] = (int) ($tmax ?? $tmin);
+        }
 
         $validated['status'] = 'pending';
         $validated['user_id'] = $request->user()->id;

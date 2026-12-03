@@ -100,6 +100,10 @@ class LoadEngineService
             unlink($hf);
         }
 
+        if ($test->think_max_ms) {
+            array_push($cmd, '-think-min', (string) (int) $test->think_min_ms, '-think-max', (string) (int) $test->think_max_ms);
+        }
+
         return $cmd;
     }
 

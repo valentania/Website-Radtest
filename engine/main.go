@@ -56,13 +56,19 @@ func main() {
 	mode := flag.String("mode", "vu", "vu or rate")
 	maxVUs := flag.Int("maxvus", 100, "max simultaneous requests in rate mode")
 	stagesArg := flag.String("stages", "", "stages as duration:target,... (overrides -duration and -users)")
+	thinkMin := flag.Int("think-min", 0, "think time minimum in milliseconds")
+	thinkMax := flag.Int("think-max", 0, "think time maximum in milliseconds")
 	showVersion := flag.Bool("version", false, "print version and exit")
 	var params multi
 	flag.Var(&params, "param", "query parameter name=value (repeatable)")
 	flag.Parse()
+	if *thinkMin < 0 || *thinkMax < *thinkMin || *thinkMax > 60000 {
+		fatal("invalid think time")
+	}
+	thinkMinMs, thinkMaxMs = *thinkMin, *thinkMax
 
 	if *showVersion {
-		fmt.Println("radload 1.2.0")
+		fmt.Println("radload 1.3.0")
 		return
 	}
 
@@ -132,7 +138,7 @@ func main() {
 	if err != nil {
 		fatal(err.Error())
 	}
-	client := &http.Client{Transport: hdrRT{tr, hdr}, Timeout: time.Duration(*timeout) * time.Second}
+	client := &http.Client{Transport: hdrRT{dynRT{tr}, hdr}, Timeout: time.Duration(*timeout) * time.Second}
 
 	f, err := os.Create(*out)
 	if err != nil {
@@ -229,6 +235,7 @@ func main() {
 					}
 				}
 				doOne(ctx, client, *method, finalURL, *body, *ctype, thread, rows)
+				think(ctx, thinkMinMs, thinkMaxMs)
 			}
 		}(i)
 	}

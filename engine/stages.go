@@ -83,6 +83,7 @@ func runStages(ctx context.Context, client *http.Client, method, target, body, c
 					continue
 				}
 				doOne(ctx, client, method, target, body, ctype, thread, rows)
+				think(ctx, thinkMinMs, thinkMaxMs)
 			}
 		}(i)
 	}
