@@ -115,6 +115,7 @@
                 @include('partials.auth-field')
                 @include('partials.think-field')
 
+                @include('partials.mode-field')
                 @include('partials.stages-field')
                 @include('partials.threshold-field')
 

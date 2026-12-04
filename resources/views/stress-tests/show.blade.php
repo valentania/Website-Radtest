@@ -181,6 +181,7 @@
             <div class="cfg-item"><div class="k">Virtual Users</div><div class="v">{{ $test->virtual_users }}</div></div>
             <div class="cfg-item"><div class="k">Ramp-up</div><div class="v">{{ $test->ramp_up_seconds }} s</div></div>
             <div class="cfg-item"><div class="k">Duration</div><div class="v">{{ $test->duration_seconds }} s</div></div>
+            <div class="cfg-item"><div class="k">Think Time</div><div class="v">{{ $test->think_max_ms ? $test->think_min_ms . " - " . $test->think_max_ms . " ms" : "None" }}</div></div>
             <div class="cfg-item"><div class="k">Request Rate</div><div class="v">{{ $test->request_rate ? $test->request_rate . ' req/s' : 'No limit' }}</div></div>
             <div class="cfg-item"><div class="k">Started At</div><div class="v">{{ $test->started_at ? $test->started_at->format('d M Y, H:i:s') : '-' }}</div></div>
             <div class="cfg-item"><div class="k">Completed At</div><div class="v">{{ $test->completed_at ? $test->completed_at->format('d M Y, H:i:s') : '-' }}</div></div>

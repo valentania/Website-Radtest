@@ -24,6 +24,7 @@ class CloneController extends Controller
             'body_type' => $t->body_type,
             'request_body' => $t->request_body,
             'request_rate' => $t->request_rate,
+            'mode' => $t->mode ?? 'vu',
             'test_type' => $type,
             'stages' => $t->stages ?: [],
             'threshold_p95_ms' => $t->threshold_p95_ms,

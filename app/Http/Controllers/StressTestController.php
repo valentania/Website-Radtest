@@ -181,6 +181,7 @@ class StressTestController extends Controller
             'duration_seconds' => ['required', 'integer', 'min:1', 'max:3600'],
             'threshold_p95_ms' => ['nullable', 'integer', 'min:1', 'max:60000'],
             'threshold_error_pct' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'mode' => ['nullable', 'in:vu,rate'],
             'think_min_ms' => ['nullable', 'integer', 'min:0', 'max:60000'],
             'think_max_ms' => ['nullable', 'integer', 'min:0', 'max:60000'],
             'auth_type' => ['nullable', 'in:none,bearer'],
@@ -299,6 +300,20 @@ class StressTestController extends Controller
         } else {
             $validated['think_min_ms'] = (int) ($tmin ?? 0);
             $validated['think_max_ms'] = (int) ($tmax ?? $tmin);
+        }
+
+        $validated['mode'] = $validated['mode'] ?? 'vu';
+        if (! empty($validated['stages'])) {
+            $validated['mode'] = 'vu';
+        }
+        if ($validated['mode'] === 'rate') {
+            if (empty($validated['request_rate'])) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'request_rate' => 'Arrival-Rate mode needs a target Request Rate (section 3).',
+                ]);
+            }
+            $validated['think_min_ms'] = null;
+            $validated['think_max_ms'] = null;
         }
 
         $validated['status'] = 'pending';
