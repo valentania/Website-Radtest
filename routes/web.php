@@ -117,3 +117,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/stress-tests/{stressTest}/baseline', [App\Http\Controllers\BaselineController::class, 'clear'])
         ->whereNumber('stressTest')->middleware('throttle:30,1')->name('stress-tests.baseline.clear');
 });
+
+Route::middleware('auth')->group(function () {
+    Route::get('/worker-status', [App\Http\Controllers\WorkerStatusController::class, 'show'])
+        ->middleware('throttle:60,1')->name('worker.status');
+});

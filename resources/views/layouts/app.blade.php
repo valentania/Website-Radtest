@@ -333,6 +333,7 @@
             </div>
 
             <div class="topbar-right">
+                @include('partials.worker-status')
                 @include('partials.bell')
                 <div class="profile">
                     @if (auth()->user()->avatar_path)<img src="{{ asset('storage/' . auth()->user()->avatar_path) }}" alt="" style="width:34px; height:34px; border-radius:50%; object-fit:cover;">@else<div class="avatar">{{ strtoupper(mb_substr(auth()->user()->name ?? 'U', 0, 1)) }}</div>@endif
