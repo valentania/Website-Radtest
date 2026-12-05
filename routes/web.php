@@ -122,3 +122,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/worker-status', [App\Http\Controllers\WorkerStatusController::class, 'show'])
         ->middleware('throttle:60,1')->name('worker.status');
 });
+
+Route::middleware('auth')->group(function () {
+    Route::get('/stress-tests/{stressTest}/export/json', [App\Http\Controllers\JsonExportController::class, 'json'])
+        ->whereNumber('stressTest')->middleware('throttle:20,1')->name('stress-tests.export.json');
+});

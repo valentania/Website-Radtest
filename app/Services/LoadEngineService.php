@@ -55,6 +55,7 @@ class LoadEngineService
             '-duration', (string) (int) $test->duration_seconds,
             '-out', $out,
             '-progress', dirname($out) . '/progress.json',
+            '-events', dirname($out) . '/events.txt',
         ];
 
         if ($test->request_rate) {

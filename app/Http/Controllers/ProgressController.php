@@ -30,6 +30,10 @@ class ProgressController extends Controller
             }
         }
 
+        if ($stressTest->status === 'running') {
+            $out['events'] = \App\Services\EventLog::read($stressTest, 30);
+        }
+
         return response()->json($out);
     }
 

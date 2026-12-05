@@ -14,6 +14,7 @@
         <div><div class="stat-label">Total Requests</div><div class="stat-number" id="lv-total" style="font-size:24px;">-</div></div>
         <div><div class="stat-label">Live Error Rate</div><div class="stat-number" id="lv-err" style="font-size:24px;">-</div></div>
     </div>
+    <div style="margin-top:16px;"><div class="stat-label">Event Log</div><div id="lv-events" style="max-height:160px; overflow:auto; font-size:13px; margin-top:6px;"></div></div>
 </section>
 <script>
     (function () {
@@ -22,6 +23,17 @@
         function stageText(g) {
             var move = g.from === g.target ? 'hold at ' + g.target + ' users' : g.from + ' to ' + g.target + ' users';
             return 'Stage ' + g.index + ' of ' + g.total + ': ' + move + ' (' + g.left + ' s left)';
+        }
+        function renderEvents(list) {
+            var box = document.getElementById('lv-events');
+            if (!box || !Array.isArray(list)) return;
+            box.textContent = '';
+            list.slice(-12).forEach(function (e) {
+                var row = document.createElement('div');
+                row.textContent = mmss(e.t) + '  ' + e.m;
+                box.appendChild(row);
+            });
+            box.scrollTop = box.scrollHeight;
         }
         function tick() {
             fetch(url, { headers: { 'Accept': 'application/json' } })
@@ -40,6 +52,7 @@
                     document.getElementById('lv-rps').textContent = p.rps;
                     document.getElementById('lv-total').textContent = p.total.toLocaleString();
                     document.getElementById('lv-err').textContent = p.error_rate + '%';
+                    renderEvents(d.events);
                 })
                 .catch(function () {});
         }

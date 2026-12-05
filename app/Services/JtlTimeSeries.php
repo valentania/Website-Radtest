@@ -4,10 +4,6 @@ namespace App\Services;
 
 class JtlTimeSeries
 {
-    /**
-     * Membaca JTL dan mengelompokkan per detik (atau per beberapa detik
-     * kalau test panjang). Mengembalikan null kalau datanya tidak ada.
-     */
     public static function fromFile(string $path, int $maxPoints = 120): ?array
     {
         if (! is_file($path)) {
@@ -29,8 +25,9 @@ class JtlTimeSeries
                 return null;
             }
         }
+        $hasUsers = isset($col['grpThreads']);
 
-        // [jumlah request, total elapsed, jumlah gagal] per detik
+        // [jumlah request, total elapsed, jumlah gagal, user tertinggi] per detik
         $secs = [];
 
         while (($row = fgetcsv($fh, 0, ',', '"', '\\')) !== false) {
@@ -39,12 +36,15 @@ class JtlTimeSeries
             }
 
             $s = intdiv((int) $row[$col['timeStamp']], 1000);
-            $secs[$s] ??= [0, 0, 0];
+            $secs[$s] ??= [0, 0, 0, 0];
             $secs[$s][0]++;
             $secs[$s][1] += (int) $row[$col['elapsed']];
 
             if (strtolower($row[$col['success']]) !== 'true') {
                 $secs[$s][2]++;
+            }
+            if ($hasUsers) {
+                $secs[$s][3] = max($secs[$s][3], (int) $row[$col['grpThreads']]);
             }
         }
 
@@ -60,12 +60,13 @@ class JtlTimeSeries
         $bucket = max(1, (int) ceil($span / $maxPoints));
 
         $grouped = [];
-        foreach ($secs as $s => [$n, $sum, $err]) {
+        foreach ($secs as $s => $v) {
             $i = intdiv($s - $first, $bucket);
-            $grouped[$i] ??= [0, 0, 0];
-            $grouped[$i][0] += $n;
-            $grouped[$i][1] += $sum;
-            $grouped[$i][2] += $err;
+            $grouped[$i] ??= [0, 0, 0, 0];
+            $grouped[$i][0] += $v[0];
+            $grouped[$i][1] += $v[1];
+            $grouped[$i][2] += $v[2];
+            $grouped[$i][3] = max($grouped[$i][3], $v[3]);
         }
 
         $maxIndex = max(array_keys($grouped));
@@ -73,14 +74,16 @@ class JtlTimeSeries
         $avg = [];
         $throughput = [];
         $counts = [];
+        $users = [];
 
         for ($i = 0; $i <= $maxIndex; $i++) {
-            [$n, $sum] = $grouped[$i] ?? [0, 0, 0];
+            $g = $grouped[$i] ?? [0, 0, 0, 0];
 
             $labels[] = $i * $bucket;
-            $counts[] = $n;
-            $avg[] = $n > 0 ? round($sum / $n, 2) : null;
-            $throughput[] = round($n / $bucket, 2);
+            $counts[] = $g[0];
+            $avg[] = $g[0] > 0 ? round($g[1] / $g[0], 2) : null;
+            $throughput[] = round($g[0] / $bucket, 2);
+            $users[] = $hasUsers ? $g[3] : null;
         }
 
         return [
@@ -89,6 +92,7 @@ class JtlTimeSeries
             'avg' => $avg,
             'throughput' => $throughput,
             'counts' => $counts,
+            'users' => $users,
         ];
     }
 }

@@ -52,6 +52,7 @@ func main() {
 	out := flag.String("out", "result.csv", "output CSV path")
 	timeout := flag.Int("timeout", 30, "request timeout seconds")
 	progress := flag.String("progress", "", "progress JSON path")
+	eventsPath := flag.String("events", "", "events log path")
 	headersFile := flag.String("headers-file", "", "file with extra request headers, one per line, removed after reading")
 	mode := flag.String("mode", "vu", "vu or rate")
 	maxVUs := flag.Int("maxvus", 100, "max simultaneous requests in rate mode")
@@ -69,7 +70,7 @@ func main() {
 	thinkMinMs, thinkMaxMs = *thinkMin, *thinkMax
 
 	if *showVersion {
-		fmt.Println("radload 1.4.0")
+		fmt.Println("radload 1.5.0")
 		return
 	}
 
@@ -166,6 +167,8 @@ func main() {
 	var active, dropped int64
 	start := time.Now()
 
+	ev := newEvLog(*eventsPath)
+	ev.add(0, "Test started", false)
 	done := make(chan struct{})
 	go func() {
 		w := csv.NewWriter(f)
@@ -182,9 +185,11 @@ func main() {
 					w.Flush()
 					f.Close()
 					writeProgress(*progress, int(time.Since(start).Seconds()), *dur, total, failed, 0, 0, atomic.LoadInt64(&dropped))
+					ev.close(int(time.Since(start).Seconds()))
 					close(done)
 					return
 				}
+				ev.count(r)
 				total++
 				if !r.ok {
 					failed++
@@ -203,6 +208,7 @@ func main() {
 				fmt.Printf("progress elapsed=%d total=%d failed=%d active=%d\n", el, total, failed, ac)
 				writeProgress(*progress, el, *dur, total, failed, ac, total-last, atomic.LoadInt64(&dropped))
 				last = total
+				ev.tick(el, *warm, stages)
 			}
 		}
 	}()

@@ -42,6 +42,7 @@ class StressTestRunController extends Controller
                 'throughput' => null,
                 'error_rate' => null,
                 'is_baseline' => false,
+                'config_snapshot' => \App\Services\Snapshot::of($stressTest),
                 'updated_at' => now(),
             ]);
 
