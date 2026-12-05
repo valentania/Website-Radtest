@@ -287,6 +287,13 @@ class StressTestController extends Controller
             : null;
         $validated['cookie_value'] = str_replace(["\r", "\n"], '', trim((string) ($validated['cookie'] ?? ''))) ?: null;
         unset($validated['auth_token'], $validated['cookie']);
+        if ($request->filled('environment_id')) {
+            $env = \App\Models\Environment::where('user_id', $request->user()->id)->find((int) $request->input('environment_id'));
+            if ($env && $env->token && ($validated['auth_type'] ?? 'none') === 'none' && empty($validated['cookie_value'])) {
+                $validated['auth_type'] = 'bearer';
+                $validated['auth_type_token'] = $env->token;
+            }
+        }
 
         $tmin = $validated['think_min_ms'] ?? null;
         $tmax = $validated['think_max_ms'] ?? null;

@@ -95,6 +95,7 @@
 
     @if ($test->status === 'running')
         @include('partials.live-progress')
+        @include('partials.resource-monitor')
     @endif
 
     <section class="card">

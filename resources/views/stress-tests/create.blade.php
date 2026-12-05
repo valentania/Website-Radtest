@@ -116,6 +116,7 @@
                 @include('partials.think-field')
                 @include('partials.warmup-field')
 
+                @include('partials.environment-field')
                 @include('partials.mode-field')
                 @include('partials.stages-field')
                 @include('partials.threshold-field')

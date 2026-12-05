@@ -127,3 +127,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/stress-tests/{stressTest}/export/json', [App\Http\Controllers\JsonExportController::class, 'json'])
         ->whereNumber('stressTest')->middleware('throttle:20,1')->name('stress-tests.export.json');
 });
+
+Route::middleware('auth')->group(function () {
+    Route::get('/resource-status', [App\Http\Controllers\ResourceController::class, 'show'])
+        ->middleware('throttle:60,1')->name('resource.status');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/environments', [App\Http\Controllers\EnvironmentController::class, 'index'])->name('environments');
+    Route::post('/environments', [App\Http\Controllers\EnvironmentController::class, 'store'])
+        ->middleware('throttle:20,1')->name('environments.store');
+    Route::delete('/environments/{id}', [App\Http\Controllers\EnvironmentController::class, 'destroy'])
+        ->whereNumber('id')->name('environments.destroy');
+});
