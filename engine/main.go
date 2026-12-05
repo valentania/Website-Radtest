@@ -55,6 +55,7 @@ func main() {
 	headersFile := flag.String("headers-file", "", "file with extra request headers, one per line, removed after reading")
 	mode := flag.String("mode", "vu", "vu or rate")
 	maxVUs := flag.Int("maxvus", 100, "max simultaneous requests in rate mode")
+	warm := flag.Int("warmup", 0, "warm-up seconds before measuring (results discarded)")
 	stagesArg := flag.String("stages", "", "stages as duration:target,... (overrides -duration and -users)")
 	thinkMin := flag.Int("think-min", 0, "think time minimum in milliseconds")
 	thinkMax := flag.Int("think-max", 0, "think time maximum in milliseconds")
@@ -68,7 +69,7 @@ func main() {
 	thinkMinMs, thinkMaxMs = *thinkMin, *thinkMax
 
 	if *showVersion {
-		fmt.Println("radload 1.3.0")
+		fmt.Println("radload 1.4.0")
 		return
 	}
 
@@ -119,6 +120,13 @@ func main() {
 	u.RawQuery = q.Encode()
 	finalURL := u.String()
 
+	if *warm < 0 || *warm > 600 {
+		fatal("invalid warmup")
+	}
+	if len(stages) > 0 {
+		*warm = 0
+	}
+	*dur += *warm
 	ctx, cancel := context.WithTimeout(context.Background(), time.Duration(*dur)*time.Second)
 	defer cancel()
 	sig := make(chan os.Signal, 1)
@@ -145,6 +153,16 @@ func main() {
 		fatal("cannot create output file")
 	}
 	rows := make(chan row, 4096)
+	warmEnd := time.Now().Add(time.Duration(*warm) * time.Second).UnixMilli()
+	filtered := make(chan row, 4096)
+	go func() {
+		for r := range rows {
+			if r.ts >= warmEnd {
+				filtered <- r
+			}
+		}
+		close(filtered)
+	}()
 	var active, dropped int64
 	start := time.Now()
 
@@ -159,7 +177,7 @@ func main() {
 		defer tick.Stop()
 		for {
 			select {
-			case r, ok := <-rows:
+			case r, ok := <-filtered:
 				if !ok {
 					w.Flush()
 					f.Close()

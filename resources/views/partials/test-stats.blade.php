@@ -7,6 +7,7 @@
 @include('partials.auth-summary')
 @include('partials.stage-profile')
 @include('partials.mode-note')
+@include('partials.baseline-card')
 <section class="card" style="margin-top:24px;">
     <h2 class="h2">Response Time Percentiles</h2>
     <div class="result-grid">

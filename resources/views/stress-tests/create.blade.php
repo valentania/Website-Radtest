@@ -114,6 +114,7 @@
 
                 @include('partials.auth-field')
                 @include('partials.think-field')
+                @include('partials.warmup-field')
 
                 @include('partials.mode-field')
                 @include('partials.stages-field')

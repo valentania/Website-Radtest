@@ -48,7 +48,7 @@ class RunStressTestJob implements ShouldQueue
                 'jtl_path' => $jtl,
             ]);
 
-            $limit = $test->duration_seconds + $test->ramp_up_seconds + config('engine.timeout_grace_seconds');
+            $limit = $test->duration_seconds + $test->ramp_up_seconds + (int) $test->warmup_seconds + config('engine.timeout_grace_seconds');
             $deadline = time() + $limit;
 
             $proc = Process::timeout($limit + 30)->start($engine->command($test, $jtl));

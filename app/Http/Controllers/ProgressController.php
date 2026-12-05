@@ -23,6 +23,8 @@ class ProgressController extends Controller
                     $p['remaining'] = max(0, $p['duration'] - $p['elapsed']);
                     $p['error_rate'] = $p['total'] > 0 ? round($p['failed'] / $p['total'] * 100, 1) : 0;
                     $p['stage'] = $this->stageAt($stressTest->stages, (int) $p['elapsed']);
+                    $p['warmup'] = (int) $stressTest->warmup_seconds;
+                    $p['in_warmup'] = $p['warmup'] > 0 && $p['elapsed'] < $p['warmup'];
                     $out['progress'] = $p;
                 }
             }

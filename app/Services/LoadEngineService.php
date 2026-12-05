@@ -108,6 +108,10 @@ class LoadEngineService
             array_push($cmd, '-mode', 'rate', '-maxvus', (string) (int) $test->virtual_users);
         }
 
+        if ($test->warmup_seconds && empty($test->stages)) {
+            array_push($cmd, '-warmup', (string) (int) $test->warmup_seconds);
+        }
+
         return $cmd;
     }
 

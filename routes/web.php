@@ -110,3 +110,10 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('stressTest')->middleware('throttle:30,1')->name('stress-tests.clone');
     Route::get('/compare', [App\Http\Controllers\CompareController::class, 'index'])->name('compare');
 });
+
+Route::middleware('auth')->group(function () {
+    Route::post('/stress-tests/{stressTest}/baseline', [App\Http\Controllers\BaselineController::class, 'set'])
+        ->whereNumber('stressTest')->middleware('throttle:30,1')->name('stress-tests.baseline');
+    Route::delete('/stress-tests/{stressTest}/baseline', [App\Http\Controllers\BaselineController::class, 'clear'])
+        ->whereNumber('stressTest')->middleware('throttle:30,1')->name('stress-tests.baseline.clear');
+});

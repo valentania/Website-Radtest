@@ -181,6 +181,7 @@ class StressTestController extends Controller
             'duration_seconds' => ['required', 'integer', 'min:1', 'max:3600'],
             'threshold_p95_ms' => ['nullable', 'integer', 'min:1', 'max:60000'],
             'threshold_error_pct' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'warmup_seconds' => ['nullable', 'integer', 'min:0', 'max:60'],
             'mode' => ['nullable', 'in:vu,rate'],
             'think_min_ms' => ['nullable', 'integer', 'min:0', 'max:60000'],
             'think_max_ms' => ['nullable', 'integer', 'min:0', 'max:60000'],
@@ -314,6 +315,11 @@ class StressTestController extends Controller
             }
             $validated['think_min_ms'] = null;
             $validated['think_max_ms'] = null;
+        }
+
+        $validated['warmup_seconds'] = ($validated['warmup_seconds'] ?? null) ?: null;
+        if (! empty($validated['stages'])) {
+            $validated['warmup_seconds'] = null;
         }
 
         $validated['status'] = 'pending';

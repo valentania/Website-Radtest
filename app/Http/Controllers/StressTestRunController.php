@@ -41,6 +41,7 @@ class StressTestRunController extends Controller
                 'max_response_time_ms' => null,
                 'throughput' => null,
                 'error_rate' => null,
+                'is_baseline' => false,
                 'updated_at' => now(),
             ]);
 

@@ -33,7 +33,9 @@
                     document.getElementById('lv-bar').style.width = p.percent + '%';
                     document.getElementById('lv-pct').textContent = p.percent + '%';
                     document.getElementById('lv-time').textContent = mmss(p.elapsed) + ' / ' + mmss(p.duration) + ' (remaining ' + mmss(p.remaining) + ')';
-                    document.getElementById('lv-stage').textContent = p.stage ? stageText(p.stage) : '';
+                    document.getElementById('lv-stage').textContent = p.in_warmup
+                        ? 'Warm-up: ' + (p.warmup - p.elapsed) + ' s left (not counted in the results)'
+                        : (p.stage ? stageText(p.stage) : '');
                     document.getElementById('lv-active').textContent = p.active;
                     document.getElementById('lv-rps').textContent = p.rps;
                     document.getElementById('lv-total').textContent = p.total.toLocaleString();
