@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\StressTest;
 use App\Services\JtlTimeSeries;
+use App\Services\JtlStats;
+use Illuminate\Support\Facades\Gate;
 
 class ExportController extends Controller
 {
@@ -16,11 +18,12 @@ class ExportController extends Controller
 
     public function csv(StressTest $stressTest)
     {
-        abort_unless($stressTest->user_id === auth()->id(), 404);
+        Gate::authorize('export', $stressTest);
         abort_unless($stressTest->total_requests !== null, 404);
 
         $t = $stressTest;
         $series = null;
+        $stats = JtlStats::forTest($t);
 
         try {
             $series = JtlTimeSeries::fromFile(storage_path('app/jmeter/test-' . (int) $t->id . '/result.jtl'));
@@ -30,7 +33,7 @@ class ExportController extends Controller
 
         $name = 'radtest-test-' . (int) $t->id . '.csv';
 
-        return response()->streamDownload(function () use ($t, $series) {
+        return response()->streamDownload(function () use ($t, $series, $stats) {
             $o = fopen('php://output', 'w');
             fwrite($o, "\xEF\xBB\xBF");
 
@@ -54,6 +57,15 @@ class ExportController extends Controller
             $put(['Max response (ms)', $t->max_response_time_ms]);
             $put(['Throughput (req/s)', $t->throughput]);
             $put(['Error rate (%)', $t->error_rate]);
+
+            if ($stats && isset($stats['p'])) {
+                $put(['Percentiles']);
+                $put(['p50 response (ms)', $stats['p'][50] ?? '-']);
+                $put(['p90 response (ms)', $stats['p'][90] ?? '-']);
+                $put(['p95 response (ms)', $stats['p'][95] ?? '-']);
+                $put(['p99 response (ms)', $stats['p'][99] ?? '-']);
+            }
+
 
             if ($t->auth_type === 'bearer' || $t->cookie_value || ! empty($t->headers)) {
                 $put([]);

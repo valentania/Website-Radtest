@@ -1,0 +1,105 @@
+# Membangun binary radload untuk beberapa platform dan melampirkannya ke GitHub Release.
+#
+# Cara merilis:
+#   git tag v1.0.0
+#   git push origin v1.0.0
+# Hasilnya muncul di halaman Releases (repositori privat: hanya terlihat oleh anggota repositori).
+# Bisa juga dijalankan manual dari tab Actions (hasilnya hanya berupa artifact, tanpa Release).
+
+name: Release radload
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.goos }}/${{ matrix.goarch }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { goos: linux, goarch: amd64 }
+          - { goos: linux, goarch: arm64 }
+          - { goos: darwin, goarch: arm64 }
+          - { goos: darwin, goarch: amd64 }
+          - { goos: windows, goarch: amd64 }
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+
+      # Versi Go dibaca dari engine/go.mod, jadi selalu sama dengan yang dipakai tim.
+      - name: Pasang Go sesuai go.mod
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: engine/go.mod
+          cache: false
+
+      - name: Periksa format dan vet
+        working-directory: engine
+        run: |
+          echo "Daftar file yang belum rapi (informasi saja):"
+          gofmt -l . || true
+          go vet ./...
+
+      - name: Build
+        working-directory: engine
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: "0"
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          ext=""
+          if [ "$GOOS" = "windows" ]; then ext=".exe"; fi
+          safe_ref="$(echo "$REF_NAME" | tr -c 'A-Za-z0-9._-' '_')"
+          name="radload_${safe_ref}_${GOOS}_${GOARCH}"
+          mkdir -p ../dist
+          go build -trimpath -ldflags="-s -w" -o "../dist/radload${ext}" .
+          cd ../dist
+          if [ "$GOOS" = "windows" ]; then
+            zip "${name}.zip" "radload${ext}"
+          else
+            tar -czf "${name}.tar.gz" "radload${ext}"
+          fi
+          rm -f "radload${ext}"
+          ls -la
+
+      - name: Simpan hasil build
+        uses: actions/upload-artifact@v4
+        with:
+          name: radload-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: Buat GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Ambil semua hasil build
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Buat checksum
+        run: |
+          cd dist
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Terbitkan Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

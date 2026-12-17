@@ -3,12 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\StressTest;
+use Illuminate\Support\Facades\Gate;
 
 class CloneController extends Controller
 {
     public function show(StressTest $stressTest)
     {
-        abort_unless($stressTest->user_id === auth()->id(), 404);
+        Gate::authorize('clone', $stressTest);
 
         $t = $stressTest;
         $type = $t->test_type ?: (! empty($t->stages) ? 'custom' : null);
