@@ -6,12 +6,13 @@ use App\Models\StressTest;
 use App\Services\JtlTimeSeries;
 use App\Services\SvgChart;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Gate;
 
 class PdfExportController extends Controller
 {
     public function pdf(StressTest $stressTest)
     {
-        abort_unless($stressTest->user_id === auth()->id(), 404);
+        Gate::authorize('export', $stressTest);
         abort_unless($stressTest->total_requests !== null, 404);
 
         $series = null;

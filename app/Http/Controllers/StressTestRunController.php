@@ -7,12 +7,13 @@ use App\Models\StressTest;
 use App\Services\LoadEngineService;
 use InvalidArgumentException;
 use RuntimeException;
+use Illuminate\Support\Facades\Gate;
 
 class StressTestRunController extends Controller
 {
     public function run(StressTest $stressTest, LoadEngineService $svc)
     {
-        abort_unless($stressTest->user_id === auth()->id(), 404);
+        Gate::authorize('run', $stressTest);
 
         // Periksa dulu supaya pesan penolakan langsung tampil
         try {
@@ -60,7 +61,7 @@ class StressTestRunController extends Controller
 
     public function stop(StressTest $stressTest)
     {
-        abort_unless($stressTest->user_id === auth()->id(), 404);
+        Gate::authorize('stop', $stressTest);
 
         $stopped = StressTest::whereKey($stressTest->id)
             ->where('status', 'running')

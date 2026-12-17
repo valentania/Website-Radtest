@@ -4,12 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\StressTest;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Gate;
 
 class StressTestDeleteController extends Controller
 {
     public function destroy(StressTest $stressTest)
     {
-        abort_unless($stressTest->user_id === auth()->id(), 404);
+        Gate::authorize('delete', $stressTest);
 
         $id = (int) $stressTest->id;
 

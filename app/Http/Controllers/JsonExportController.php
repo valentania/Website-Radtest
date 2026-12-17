@@ -6,12 +6,13 @@ use App\Models\StressTest;
 use App\Services\JtlStats;
 use App\Services\JtlTimeSeries;
 use App\Services\Thresholds;
+use Illuminate\Support\Facades\Gate;
 
 class JsonExportController extends Controller
 {
     public function json(StressTest $stressTest)
     {
-        abort_unless($stressTest->user_id === auth()->id(), 404);
+        Gate::authorize('export', $stressTest);
         abort_unless($stressTest->total_requests !== null, 404);
 
         $t = $stressTest;

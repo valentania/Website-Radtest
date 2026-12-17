@@ -4,12 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\StressTest;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class BaselineController extends Controller
 {
     public function set(StressTest $stressTest)
     {
-        abort_unless($stressTest->user_id === auth()->id(), 404);
+        Gate::authorize('baseline', $stressTest);
 
         if ($stressTest->status !== 'completed' || $stressTest->total_requests === null) {
             return back()->with('error', 'Only a completed test can be a baseline.');
@@ -30,7 +31,7 @@ class BaselineController extends Controller
 
     public function clear(StressTest $stressTest)
     {
-        abort_unless($stressTest->user_id === auth()->id(), 404);
+        Gate::authorize('baseline', $stressTest);
 
         StressTest::whereKey($stressTest->id)->update(['is_baseline' => false]);
 
