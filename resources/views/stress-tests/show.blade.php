@@ -113,18 +113,137 @@
     </section>
 
     @include('partials.test-stats')
-    @if (! empty($series))
+
+@if (!empty($targetSeries))
+    @foreach ($targetSeries as $index => $target)
+        <section class="section-gap">
+            <h2 class="h2">
+                Target {{ $index + 1 }}:
+                {{ $target['url'] }}
+                ({{ $target['method'] }})
+            </h2>
+
+            @if (!empty($target['series']))
+                <div class="two">
+                    <div class="card">
+                        <h2 class="h2">Response Time (ms)</h2>
+                        <div style="height:260px;">
+                            <canvas id="chart-rt-{{ $index }}"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2 class="h2">Throughput (req/s)</h2>
+                        <div style="height:260px;">
+                            <canvas id="chart-tp-{{ $index }}"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="muted" style="margin-top:10px;">
+                    Each point is the average of
+                    {{ $target['series']['bucket'] }} seconds.
+                </p>
+            @else
+                <div class="chart-empty">
+                    No chart data available for this target.
+                </div>
+            @endif
+        </section>
+    @endforeach
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        const targetSeries = @json($targetSeries);
+
+        function makeTargetChart(id, label, data, labels, color, yTitle) {
+            const canvas = document.getElementById(id);
+            if (!canvas) return;
+
+            new Chart(canvas, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: label,
+                        data: data,
+                        borderColor: color,
+                        backgroundColor: color + '22',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 0,
+                        spanGaps: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Detik sejak test dimulai'
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: yTitle
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        targetSeries.forEach((target, index) => {
+            if (!target.series) return;
+
+            makeTargetChart(
+                `chart-rt-${index}`,
+                'Avg response time',
+                target.series.avg,
+                target.series.labels,
+                '#3B82F6',
+                'ms'
+            );
+
+            makeTargetChart(
+                `chart-tp-${index}`,
+                'Throughput',
+                target.series.throughput,
+                target.series.labels,
+                '#22C55E',
+                'req/s'
+            );
+        });
+    </script>
+
+@elseif (!empty($series))
     <section class="two section-gap">
         <div class="card">
             <h2 class="h2">Response Time (ms)</h2>
-            <div style="height:260px;"><canvas id="chart-rt"></canvas></div>
+            <div style="height:260px;">
+                <canvas id="chart-rt"></canvas>
+            </div>
         </div>
+
         <div class="card">
             <h2 class="h2">Throughput (req/s)</h2>
-            <div style="height:260px;"><canvas id="chart-tp"></canvas></div>
+            <div style="height:260px;">
+                <canvas id="chart-tp"></canvas>
+            </div>
         </div>
     </section>
-    <p class="muted" style="margin-top:10px;">Each point is the average of {{ $series['bucket'] }} seconds, calculated from the engine result file (result.jtl).</p>
+
+    <p class="muted" style="margin-top:10px;">
+        Each point is the average of {{ $series['bucket'] }} seconds,
+        calculated from the engine result file (result.jtl).
+    </p>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script>
@@ -151,8 +270,19 @@
                     maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
                     scales: {
-                        x: { title: { display: true, text: 'Detik sejak test dimulai' } },
-                        y: { beginAtZero: true, title: { display: true, text: yTitle } }
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Detik sejak test dimulai'
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: yTitle
+                            }
+                        }
                     }
                 }
             });
@@ -161,19 +291,23 @@
         makeChart('chart-rt', 'Avg response time', series.avg, '#3B82F6', 'ms');
         makeChart('chart-tp', 'Throughput', series.throughput, '#22C55E', 'req/s');
     </script>
-    @else
+
+@else
     <section class="two section-gap">
         <div class="card">
             <h2 class="h2">Response Time</h2>
-            <div class="chart-empty">The chart appears after a test completes or is stopped and has results.</div>
+            <div class="chart-empty">
+                The chart appears after a test completes or is stopped and has results.
+            </div>
         </div>
         <div class="card">
             <h2 class="h2">Throughput</h2>
-            <div class="chart-empty">The chart appears after a test completes or is stopped and has results.</div>
+            <div class="chart-empty">
+                The chart appears after a test completes or is stopped and has results.
+            </div>
         </div>
     </section>
-    @endif
-
+@endif
     <section class="card section-gap">
         <h2 class="h2">Test Configuration</h2>
         <div class="cfg-grid">

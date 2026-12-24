@@ -61,6 +61,29 @@
                         <div class="step">1</div>
                         <div><h2>Basic Information</h2></div>
                     </div>
+    <div style="margin-bottom:20px;">
+    <label style="display:block; margin-bottom:8px; font-weight:600;">
+        Test Type
+    </label>
+
+    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <label style="display:flex; align-items:center; gap:8px;">
+            <input type="radio" name="url_mode" value="single"
+                @checked(old('url_mode', 'single') === 'single')>
+            Single URL
+        </label>
+
+        <label style="display:flex; align-items:center; gap:8px;">
+            <input type="radio" name="url_mode" value="multi"
+                @checked(old('url_mode') === 'multi')>
+            Multi-URL
+        </label>
+    </div>
+
+    <div class="hint">
+        Single URL tests one endpoint. Multi-URL tests up to 5 endpoints in parallel.
+    </div>
+</div>
 
                     <div class="form-grid">
                         <label>
@@ -69,7 +92,7 @@
                             @error('name') <div class="error">{{ $message }}</div> @enderror
                         </label>
 
-                        <label>
+                        <label id="single-url-field">
                             Target URL <span class="req">*</span>
                             <input type="url" id="f-url" name="target_url" value="{{ old('target_url', 'http://127.0.0.1:8000') }}" placeholder="https://example.com">
                             <div class="hint">Only use websites you own or have permission to test.</div>
@@ -78,7 +101,7 @@
                     </div>
 
                     <div class="form-grid-3">
-                        <label>
+                        <label id="single-method-field">
                             HTTP Method <span class="req">*</span>
                             <select id="f-method" name="method">
                                 <option value="GET" @selected(old('method', $defaults['method']) === 'GET')>GET</option>
@@ -89,8 +112,8 @@
 
                         <label>
                             Virtual Users <span class="req">*</span>
-                            <input type="number" id="f-users" name="virtual_users" value="{{ old('virtual_users', $defaults['users']) }}" min="1" max="1000">
-                            <div class="hint">1 - 1000</div>
+                            <input type="number" id="f-users" name="virtual_users" value="{{ old('virtual_users', $defaults['users']) }}" min="1" max="{{ (int) config('engine.max_virtual_users') }}">
+                            <div class="hint">1 - {{ (int) config('engine.max_virtual_users') }}</div>
                             @error('virtual_users') <div class="error">{{ $message }}</div> @enderror
                         </label>
 
@@ -111,18 +134,43 @@
                         </label>
                     </div>
                 </div>
+        {{-- Multi URL Configuration --}}
+                <div class="card" id="multi-url-section" style="display:none; margin-top:20px;">
+                    <div class="section-head">
+                        <div class="step">2</div>
+                        <div>
+                            <h2>Multi-URL Configuration</h2>
+                            <p>Configure up to 5 target URLs to run in parallel.</p>
+                        </div>
+                    </div>
 
-                @include('partials.auth-field')
+                    <div id="multi-url-list"></div>
+
+                    <button type="button" class="btn-outline" id="add-url">
+                        + Add Target URL
+                    </button>
+
+                    <div class="hint" style="margin-top:10px;">
+                        Each target URL will receive its own Virtual Users and Request Rate configuration.
+                    </div>
+                </div>
+
+                <div id="single-auth-section">
+                    @include('partials.auth-field')
+                </div>
+
                 @include('partials.think-field')
                 @include('partials.warmup-field')
 
-                @include('partials.environment-field')
+                <div id="single-environment-section">
+                    @include('partials.environment-field')
+                </div>
                 @include('partials.mode-field')
                 @include('partials.stages-field')
                 @include('partials.threshold-field')
 
                 {{-- Section 2 --}}
-                <div class="card" style="margin-top:20px;">
+                <div class="card" id="single-request-section" style="margin-top:20px;">
                     <div class="section-head">
                         <div class="step">3</div>
                         <div>
@@ -171,7 +219,7 @@
                         <input type="number" id="f-rate" name="request_rate" value="{{ old('request_rate') }}" min="1" max="1000" placeholder="e.g. 100">
                         <span class="rate-unit">requests/second</span>
                     </div>
-                    <div class="hint" style="margin-top:6px;">1 - 1000. Caps the number of requests per second for the whole test.</div>
+                    <div class="hint" id="rate-hint" style="margin-top:6px;">1 - 1000. Caps the number of requests per second for the whole test.</div>
                     @error('request_rate') <div class="error">{{ $message }}</div> @enderror
                 </div>
             </div>
@@ -214,6 +262,249 @@
         const $ = (id) => document.getElementById(id);
         const initialParams = @json($oldParams);
         let paramIndex = 0;
+    let targetIndex = 0;
+    const maxTargets = 5;
+
+    function addTarget() {
+        const list = $('multi-url-list');
+
+        if (list.children.length >= maxTargets) {
+            alert('Maximum 5 target URLs allowed.');
+            return;
+            }
+
+            const index = targetIndex++;
+
+            const card = document.createElement('div');
+            card.className = 'sub-card';
+            card.style.marginBottom = '16px';
+
+    card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="margin:0;">Target URL ${index + 1}</h3>
+            <button type="button" class="x-btn remove-target" title="Remove URL">&times;</button>
+        </div>
+
+        <label>
+            Target URL *
+            <input type="url" name="targets[${index}][url]" required
+                placeholder="https://example.com">
+        </label>
+
+        <label style="margin-top:12px;">
+            HTTP Method *
+            <select name="targets[${index}][method]" class="target-method">
+                <option value="GET">GET</option>
+                <option value="POST">POST</option>
+            </select>
+        </label>
+
+        <div style="margin-top:16px;">
+            <h4>Request Parameters</h4>
+            <div class="target-param-list"></div>
+            <button type="button" class="btn-outline add-target-param">+ Add Parameter</button>
+            <div class="hint">Maximum 20 parameters per URL.</div>
+        </div>
+
+        <div style="margin-top:16px;">
+            <h4>Request Body</h4>
+            <textarea name="targets[${index}][request_body]" class="target-request-body"
+                rows="5" placeholder="Enter request body (JSON or text)..."></textarea>
+            <select name="targets[${index}][body_type]" class="target-body-type" style="margin-top:10px;">
+                <option value="json">JSON</option>
+                <option value="text">Text</option>
+            </select>
+            <div class="hint target-body-hint">The body is only sent when HTTP Method is POST.</div>
+        </div>
+
+        <div style="margin-top:16px;">
+            <h4>Authorization &amp; Cookie</h4>
+            <label>
+                Authentication Type
+                <select name="targets[${index}][auth_type]" class="target-auth-type">
+                    <option value="none">None</option>
+                    <option value="bearer">Bearer Token</option>
+                </select>
+            </label>
+            <div class="target-auth-token-wrap" style="display:none; margin-top:10px;">
+                <label>
+                    Bearer Token
+                    <input type="password" name="targets[${index}][auth_token]"
+                        placeholder="Enter bearer token">
+                </label>
+            </div>
+            <label style="margin-top:10px;">
+                Cookie
+                <input type="text" name="targets[${index}][cookie]"
+                    placeholder="session=abc123">
+            </label>
+        </div>
+
+        <div style="margin-top:16px;">
+            <h4>Custom Headers</h4>
+            <div class="target-header-list"></div>
+            <button type="button" class="btn-outline add-target-header">+ Add Header</button>
+            <div class="hint">Maximum 10 headers per URL. Use the Authorization and Cookie fields above for those values.</div>
+        </div>
+    `;
+
+    const paramContainer = card.querySelector('.target-param-list');
+    const headerContainer = card.querySelector('.target-header-list');
+
+    card.querySelector('.add-target-param').addEventListener('click', () => {
+        addTargetParam(paramContainer, index);
+    });
+
+    card.querySelector('.add-target-header').addEventListener('click', () => {
+        addTargetHeader(headerContainer, index);
+    });
+
+    card.querySelector('.target-auth-type').addEventListener('change', (event) => {
+        card.querySelector('.target-auth-token-wrap').style.display =
+            event.target.value === 'bearer' ? '' : 'none';
+    });
+
+    card.querySelector('.target-method').addEventListener('change', () => {
+        syncTargetBodyState(card);
+    });
+
+    card.querySelector('.remove-target').addEventListener('click', () => {
+        card.remove();
+        updateTargetLabels();
+        update();
+    });
+
+    list.appendChild(card);
+    syncTargetBodyState(card);
+    updateTargetLabels();
+    update();
+}
+
+function syncTargetBodyState(card) {
+    const isPost = card.querySelector('.target-method').value === 'POST';
+    const body = card.querySelector('.target-request-body');
+    const type = card.querySelector('.target-body-type');
+
+    body.disabled = !isPost;
+    type.disabled = !isPost;
+    card.querySelector('.target-body-hint').textContent = isPost
+        ? 'The body is sent only for POST requests.'
+        : 'The body is only available for the POST method.';
+}
+
+function addTargetParam(container, targetIndex) {
+    if (container.children.length >= 20) {
+        alert('Maximum 20 parameters per URL.');
+        return;
+    }
+
+    const row = document.createElement('div');
+    row.className = 'param-row';
+
+    const name = document.createElement('input');
+    name.type = 'text';
+    name.placeholder = 'Parameter name';
+    name.maxLength = 100;
+
+    const value = document.createElement('input');
+    value.type = 'text';
+    value.placeholder = 'Parameter value';
+    value.maxLength = 500;
+
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'x-btn';
+    remove.textContent = '×';
+    remove.title = 'Remove parameter';
+    remove.addEventListener('click', () => {
+        row.remove();
+        reindexTargetRows(container, targetIndex, 'params');
+    });
+
+    row.append(name, value, remove);
+    container.appendChild(row);
+    reindexTargetRows(container, targetIndex, 'params');
+}
+
+function addTargetHeader(container, targetIndex) {
+    if (container.children.length >= 10) {
+        alert('Maximum 10 headers per URL.');
+        return;
+    }
+
+    const row = document.createElement('div');
+    row.className = 'param-row';
+
+    const name = document.createElement('input');
+    name.type = 'text';
+    name.placeholder = 'Header name';
+    name.maxLength = 100;
+
+    const value = document.createElement('input');
+    value.type = 'text';
+    value.placeholder = 'Header value';
+    value.maxLength = 1000;
+
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'x-btn';
+    remove.textContent = '×';
+    remove.title = 'Remove header';
+    remove.addEventListener('click', () => {
+        row.remove();
+        reindexTargetRows(container, targetIndex, 'headers');
+    });
+
+    row.append(name, value, remove);
+    container.appendChild(row);
+    reindexTargetRows(container, targetIndex, 'headers');
+}
+
+function reindexTargetRows(container, targetIndex, type) {
+    Array.from(container.children).forEach((row, rowIndex) => {
+        const inputs = row.querySelectorAll('input');
+        if (type === 'params') {
+            inputs[0].name = `targets[${targetIndex}][params][${rowIndex}][name]`;
+            inputs[1].name = `targets[${targetIndex}][params][${rowIndex}][value]`;
+        } else {
+            inputs[0].name = `targets[${targetIndex}][headers][${rowIndex}][name]`;
+            inputs[1].name = `targets[${targetIndex}][headers][${rowIndex}][value]`;
+        }
+    });
+}
+
+function updateTargetLabels() {
+    document.querySelectorAll('#multi-url-list .sub-card').forEach((card, index) => {
+        card.querySelector('h3').textContent = `Target URL ${index + 1}`;
+    });
+}
+    function syncUrlMode() {
+        const mode = document.querySelector('input[name="url_mode"]:checked')?.value || 'single';
+        const isMulti = mode === 'multi';
+
+        $('single-url-field').style.display = isMulti ? 'none' : '';
+        $('single-method-field').style.display = isMulti ? 'none' : '';
+        $('multi-url-section').style.display = isMulti ? '' : 'none';
+        $('single-auth-section').style.display = isMulti ? 'none' : '';
+        $('single-environment-section').style.display = isMulti ? 'none' : '';
+        $('single-request-section').style.display = isMulti ? 'none' : '';
+
+        $('f-url').disabled = isMulti;
+        $('f-method').disabled = isMulti;
+
+        // Disable hidden single-URL controls so their values are not submitted in Multi-URL mode.
+        ['single-auth-section', 'single-environment-section', 'single-request-section'].forEach((id) => {
+            $(id).querySelectorAll('input, select, textarea, button').forEach((control) => {
+                control.disabled = isMulti;
+            });
+        });
+
+        $('rate-hint').textContent = isMulti
+            ? '1 - 1000 requests/second for EACH target URL independently.'
+            : '1 - 1000. Caps the number of requests per second for the whole test.';
+
+        update();
+    }
 
         function inRange(value, min, max) {
             const n = Number(value);
@@ -230,7 +521,7 @@
         }
 
         function addParam(name = '', value = '') {
-            if (document.querySelectorAll('.param-row').length >= 20) return;
+            if ($('param-list').querySelectorAll('.param-row').length >= 20) return;
 
             const i = paramIndex++;
             const row = document.createElement('div');
@@ -264,7 +555,7 @@
         }
 
         function countParams() {
-            return Array.from(document.querySelectorAll('.param-row input[name$="[name]"]'))
+            return Array.from($('param-list').querySelectorAll('.param-row input[name$="[name]"]'))
                 .filter((i) => i.value.trim() !== '').length;
         }
 
@@ -279,7 +570,10 @@
 
         function update() {
             const name = $('f-name').value.trim();
-            const url = $('f-url').value.trim();
+            const mode = document.querySelector('input[name="url_mode"]:checked')?.value || 'single';
+        const isMulti = mode === 'multi';
+        const url = $('f-url').value.trim();
+        const targetCount = document.querySelectorAll('#multi-url-list .sub-card').length;
             const users = $('f-users').value;
             const ramp = $('f-ramp').value;
             const duration = $('f-duration').value;
@@ -289,8 +583,13 @@
             const params = countParams();
 
             $('s-name').textContent = name || '-';
-            $('s-url').textContent = url || '-';
-            $('s-method').textContent = $('f-method').value;
+            $('s-url').textContent = isMulti
+            ? (targetCount > 0 ? targetCount + ' target URLs (parallel)' : '-')
+            : (url || '-');
+
+            $('s-method').textContent = isMulti
+            ? 'Multiple methods'
+            : $('f-method').value;
             $('s-users').textContent = users || '-';
             $('s-ramp').textContent = ramp !== '' ? ramp + ' s' : '-';
             $('s-duration').textContent = duration ? duration + ' s' : '-';
@@ -300,8 +599,12 @@
 
             const checks = {
                 'c-name': name.length > 0,
-                'c-url': validUrl(url),
-                'c-users': inRange(users, 1, 1000),
+                'c-url': isMulti
+            ? targetCount >= 1 && targetCount <= 5 &&
+              Array.from(document.querySelectorAll('#multi-url-list input[name$="[url]"]'))
+                  .every(input => validUrl(input.value.trim()))
+            : validUrl(url),
+                'c-users': inRange(users, 1, {{ (int) config('engine.max_virtual_users') }}),
                 'c-ramp': inRange(ramp, 0, 3600),
                 'c-duration': inRange(duration, 1, 3600),
             };
@@ -315,7 +618,13 @@
             box.textContent = allOk ? 'Configuration ready' : 'Configuration incomplete';
         }
 
-        $('add-param').addEventListener('click', () => addParam());
+        $('multi-url-list').addEventListener('input', update);
+    $('multi-url-list').addEventListener('change', update);
+    $('add-param').addEventListener('click', () => addParam());
+    $('add-url').addEventListener('click', addTarget);
+    document.querySelectorAll('input[name="url_mode"]').forEach((radio) => {
+         radio.addEventListener('change', syncUrlMode);
+    });
         $('f-method').addEventListener('change', () => { syncBodyState(); update(); });
 
         ['f-name', 'f-url', 'f-users', 'f-ramp', 'f-duration', 'f-rate', 'f-body', 'f-body-type'].forEach((id) => {
@@ -324,7 +633,8 @@
         });
 
         initialParams.forEach((p) => addParam(p.name || '', p.value || ''));
-        syncBodyState();
-        update();
+    syncBodyState();
+    syncUrlMode();
+    update();
     </script>
 @endsection

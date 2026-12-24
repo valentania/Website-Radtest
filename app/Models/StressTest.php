@@ -10,6 +10,8 @@ class StressTest extends Model
         'user_id',
         'name',
         'target_url',
+	'targets',
+	'target_results',
         'method',
         'virtual_users',
         'ramp_up_seconds',
@@ -50,6 +52,8 @@ class StressTest extends Model
     {
         return [
             'request_params' => 'array',
+	    'targets' => 'encrypted:array',
+	    'target_results' => 'array',
             'stages' => 'array',
             'headers' => 'encrypted:array',
             'auth_type_token' => 'encrypted',

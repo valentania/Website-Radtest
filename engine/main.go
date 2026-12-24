@@ -142,6 +142,7 @@ func main() {
 		MaxIdleConns:        conns,
 		MaxIdleConnsPerHost: conns,
 		IdleConnTimeout:     30 * time.Second,
+		DialContext:         dialPublicContext,
 	}
 	hdr, err := loadHeaders(*headersFile)
 	if err != nil {
